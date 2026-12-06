@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1c1116">
 <title>Prakhar Pratap: this terminal is watching you</title>
-<meta name="description" content="Prakhar Pratap, software engineer: ERP delivery, voice automation, integrations and applied AI. A page that watches you back.">
+<meta name="description" content="Prakhar Pratap, software engineer: Odoo ERP delivery, voice automation, integrations and applied AI. A page that watches you back.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,12 +13,13 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://prakhar224pratap.github.io/">
 <meta property="og:title" content="Prakhar Pratap: this terminal is watching you">
-<meta property="og:description" content="Software engineer: ERP delivery, voice automation, integrations and applied AI. A page that watches you back.">
+<meta property="og:description" content="Software engineer: Odoo ERP delivery, voice automation, integrations and applied AI. A page that watches you back.">
 <meta property="og:image" content="https://prakhar224pratap.github.io/preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A pink terminal screen that reads: This terminal is watching you. Prakhar Pratap, software engineer.">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Prakhar Pratap","url":"https://prakhar224pratap.github.io/","jobTitle":"Software engineer","email":"mailto:prakhar224pratap@gmail.com","sameAs":["https://github.com/prakhar224pratap","https://www.linkedin.com/in/prakhar224pratap"],"knowsAbout":["Odoo","ERP development","Odoo manufacturing","VoIP integration","Answering machine detection","Third-party integration","Google Drive integration","Small language models","Natural language data visualisation","Python"]}</script>
 <link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>(() => { const r = document.documentElement, q = new URLSearchParams(location.search); r.classList.add('js'); if (q.has('plain')) r.classList.add('plain'); const p = q.get('phosphor'); if (['green', 'amber', 'white'].includes(p)) r.dataset.phosphor = p; })();</script>
@@ -72,9 +73,10 @@
               <p class="cmd"><span class="prompt">$</span> cat erp/README</p>
               <p class="readme__text">ERP development and end-to-end deliveries: taking the system a business runs on from its first module to a working rollout.</p>
               <ul class="readme__log">
-                <li><span class="readme__who">manufacturer</span> Built their manufacturing flow in Odoo end to end. Quotes now carry a delivery date worked out from the load on each work centre, so sales promises what the shop floor can keep.</li>
-                <li><span class="readme__who">telecom company</span> Sales flow and product lifecycle management. Rebuilt the shipment-report import on python-calamine, a Rust-based reader: files of 30,000 to 50,000 rows went from 2 to 3 hours to about 5 minutes.</li>
-                <li><span class="readme__who">commodity trader, now</span> Fertiliser and grain imports and exports by sea, road and rail. Modelling multi-leg freight trips, and sales and purchase contracts with and without commitment.</li>
+                <li><span class="readme__who">ABC Vietnam, manufacturer</span> Built their manufacturing flow in Odoo end to end. Quotes now carry a delivery date worked out from the load on each work centre, so sales promises what the shop floor can keep.</li>
+                <li><span class="readme__who">AT&amp;T</span> Sales flow and product lifecycle management. Rebuilt the shipment-report import on python-calamine, a Rust-based reader: files of 30,000 to 50,000 rows went from 2 to 3 hours to about 5 minutes.</li>
+                <li><span class="readme__who">commodity trader in Romania, now</span> Fertiliser and grain imports and exports by sea, road and rail. Modelling multi-leg freight trips, and sales and purchase contracts with and without commitment.</li>
+                <li><span class="readme__who">Moonrider</span> Odoo manufacturing work for an Indian electric-tractor maker.</li>
               </ul>
               <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20ERP%20work">mail me about this</a>
             </div>
@@ -85,7 +87,7 @@
               <p class="cmd"><span class="prompt">$</span> cat voice/README</p>
               <p class="readme__text">VoIP systems, and automated answering-machine detection: telling a live person from a voicemail greeting, so every call goes where it should.</p>
               <ul class="readme__log">
-                <li><span class="readme__who">contact centre</span> Odoo as the back end and ticketing system for a cloud VoIP tool, integrated end to end.</li>
+                <li><span class="readme__who">Dolphin CX</span> Odoo as the back end and ticketing system for Dolphin CX, a cloud VoIP tool, integrated end to end.</li>
                 <li><span class="readme__who">answering-machine detection</span> Three stages: a fast Fourier transform listens for the beep, heuristics check whether the speech has a human rhythm, and a small language model makes the final call between person and machine.</li>
               </ul>
               <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20voice%20and%20VoIP%20work">mail me about this</a>
@@ -97,8 +99,8 @@
               <p class="cmd"><span class="prompt">$</span> cat integrations/README</p>
               <p class="readme__text">Third-party integration: connecting outside services and APIs to the systems that depend on them, so data moves without anyone copying it by hand.</p>
               <ul class="readme__log">
-                <li><span class="readme__who">Google Drive</span> A one-to-one mirror: folders and subfolders in Drive appear the same way in Odoo. Files stay in Drive and Odoo keeps the links, so the database stays small.</li>
-                <li><span class="readme__who">biometric attendance</span> Factory-floor devices wired into Odoo, so the manufacturer knows which worker is on which shop floor and at which machine.</li>
+                <li><span class="readme__who">Google Drive, for ABC Vietnam</span> A one-to-one mirror: folders and subfolders in Drive appear the same way in Odoo. Files stay in Drive and Odoo keeps the links, so the database stays small.</li>
+                <li><span class="readme__who">biometric attendance</span> Factory-floor devices wired into Odoo, so ABC Vietnam knows which worker is on which shop floor and at which machine.</li>
                 <li><span class="readme__who">WhatsApp and Meta</span> WhatsApp and Meta&rsquo;s business tools connected to Odoo.</li>
               </ul>
               <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20integration%20work">mail me about this</a>
@@ -110,7 +112,7 @@
               <p class="cmd"><span class="prompt">$</span> cat automation/README</p>
               <p class="readme__text">System creation and automation: building the tools that take repetitive work off people.</p>
               <ul class="readme__log">
-                <li><span class="readme__who">email to sale order</span> An order email with the right keywords becomes a sale order without anyone typing it in. Its attachments go to Google Drive and link back to the order.</li>
+                <li><span class="readme__who">email to sale order, for ABC Vietnam</span> An order email with the right keywords becomes a sale order without anyone typing it in. Its attachments go to Google Drive and link back to the order.</li>
               </ul>
               <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20automation%20work">mail me about this</a>
             </div>
@@ -212,6 +214,7 @@
         <p class="mail-row"><span class="prompt">$ mail</span> <a class="mail" href="mailto:prakhar224pratap@gmail.com">prakhar224pratap<wbr>@gmail.com</a><span class="caret-slot" id="caret-slot"></span></p>
         <button class="btn btn--quiet" id="copy" type="button" hidden>Copy the address</button>
         <p class="gh-row"><span class="prompt">$ open</span> <a class="link" href="https://github.com/prakhar224pratap">github.com/prakhar224pratap</a></p>
+        <p class="gh-row"><span class="prompt">$ open</span> <a class="link" href="https://www.linkedin.com/in/prakhar224pratap">linkedin.com/in/prakhar224pratap</a></p>
         <div class="shell" id="shell">
           <pre class="shell__out" id="shell-out" role="log" aria-live="polite" aria-label="Terminal replies"></pre>
           <label class="shell__in"><span class="prompt" aria-hidden="true">$</span><input id="shell-in" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="say something, or type help" aria-label="Type a command for the terminal, or type help"></label>

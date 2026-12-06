@@ -140,6 +140,7 @@
     if (banner) echo(text);
   };
 
+  let lastHeard = -Infinity;
   function next() {
     const item = queue.shift();
     if (!item) { typing = false; return; }
@@ -150,7 +151,8 @@
     const shown = document.createElement('span');
     shown.setAttribute('aria-hidden', 'true');
     ln.append(shown);
-    if (heard) { const sr = document.createElement('span'); sr.className = 'visually-hidden'; sr.textContent = heard; ln.append(sr); }
+    // screen readers hear at most one milestone every 20 s, so the page never talks over the reader
+    if (heard && Date.now() - lastHeard >= 20000) { lastHeard = Date.now(); const sr = document.createElement('span'); sr.className = 'visually-hidden'; sr.textContent = heard; ln.append(sr); }
     log.append(ln);
     age();
     if (reduced) { shown.textContent = text; return setTimeout(next, 0); }
@@ -718,7 +720,7 @@
   const dirKeys = [...document.querySelectorAll('.dir')].map((b) => b.closest('li').id.replace('dir-', ''));
   const readmeOf = (k) => { const r = document.querySelector(`#readme-${k}`); const log = [...r.querySelectorAll('.readme__log li')].map((li) => { const who = li.querySelector('.readme__who').textContent; return `- ${who}: ${li.textContent.replace(who, '').trim()}`; }); return [r.querySelector('.readme__text').textContent.trim(), ...log].join('\n'); };
   const COMMANDS = {
-    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nmail       write to me (type a message first to send it)\ngithub     my code\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nstop       stop watching\nclear      clear this',
+    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nmail       write to me (type a message first to send it)\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nstop       stop watching\nclear      clear this',
     whoami: () => 'Prakhar Pratap. software engineer: ERP, voice, integrations, automation, applied AI.',
     ls: () => dirKeys.map((k) => `${k}/`).join('  '),
     cat: (arg) => {
@@ -732,6 +734,7 @@
       return shMessage ? `opening your mail app with your message in it.\n(if nothing opens: ${MAIL})` : `opening your mail app. (if nothing opens: ${MAIL})`;
     },
     github: () => { window.open('https://github.com/prakhar224pratap', '_blank', 'noopener'); return 'github.com/prakhar224pratap'; },
+    linkedin: () => { window.open('https://www.linkedin.com/in/prakhar224pratap', '_blank', 'noopener'); return 'linkedin.com/in/prakhar224pratap'; },
     you: () => `${tz}, ${innerWidth} x ${innerHeight}, ${coarse ? 'a finger' : 'a mouse'}, ${dur(secs(Date.now() - start))} here, ${Math.round(seen.scroll).toLocaleString()} px scrolled, ${seen.keys} ${seen.keys === 1 ? 'key' : 'keys'} pressed.\nyou know what I build. this is what I know about you.`,
     phosphor: (arg) => {
       const v = (arg || '').toLowerCase();
