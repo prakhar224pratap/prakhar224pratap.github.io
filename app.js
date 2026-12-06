@@ -716,7 +716,7 @@
     while (shOut.children.length > 14) shOut.firstElementChild.remove();
   };
   const dirKeys = [...document.querySelectorAll('.dir')].map((b) => b.closest('li').id.replace('dir-', ''));
-  const readmeOf = (k) => document.querySelector(`#readme-${k} .readme__text`).textContent.trim();
+  const readmeOf = (k) => { const r = document.querySelector(`#readme-${k}`); const log = [...r.querySelectorAll('.readme__log li')].map((li) => { const who = li.querySelector('.readme__who').textContent; return `- ${who}: ${li.textContent.replace(who, '').trim()}`; }); return [r.querySelector('.readme__text').textContent.trim(), ...log].join('\n'); };
   const COMMANDS = {
     help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nmail       write to me (type a message first to send it)\ngithub     my code\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nstop       stop watching\nclear      clear this',
     whoami: () => 'Prakhar Pratap. software engineer: ERP, voice, integrations, automation, applied AI.',

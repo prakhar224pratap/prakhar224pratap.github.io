@@ -194,6 +194,9 @@ html:not(.js) .dir .ls__what::after { content: none; }
 .readme { grid-column: 1 / -1; display: grid; gap: var(--space-sm); justify-items: start; max-width: 62ch; padding-bottom: var(--space-lg); }
 html.js .readme:not(.is-open) { display: none; }
 .readme__text { margin: 0; color: var(--color-ink); }
+.readme__log { display: grid; gap: var(--space-md); margin: var(--space-xs) 0 0; padding: 0; list-style: none; }
+.readme__log li { display: grid; gap: var(--space-2xs); padding-left: var(--space-md); border-left: var(--rule-hair) solid var(--color-rule-2); color: var(--color-ink-2); }
+.readme__who { color: var(--color-accent); font-size: var(--text-sm); }
 .typing { position: relative; }
 .typing__ghost { color: transparent; }
 .typing__typed { position: absolute; inset: 0; }

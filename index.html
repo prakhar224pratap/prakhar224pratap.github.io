@@ -61,7 +61,7 @@
       <div class="who__id">
         <p class="cmd w"><span class="prompt">$</span> whoami</p>
         <h2 id="w-h" data-text="Prakhar Pratap.&#10;The one watching."><span class="w">Prakhar Pratap.<br>The one watching.</span><span class="p">What I work on.</span></h2>
-        <p class="who__bio">Software engineer. I take ERP systems from the first module to delivery, wire telephony and third-party services into them, and put small language models to work inside.</p>
+        <p class="who__bio">Software engineer. I take Odoo ERP systems from the first module to delivery, wire telephony and third-party services into them, and put small language models to work inside.</p>
       </div>
       <div class="who__ls">
         <p class="cmd w"><span class="prompt">$</span> ls ~/work</p>
@@ -71,7 +71,11 @@
             <div class="readme" id="readme-erp">
               <p class="cmd"><span class="prompt">$</span> cat erp/README</p>
               <p class="readme__text">ERP development and end-to-end deliveries: taking the system a business runs on from its first module to a working rollout.</p>
-              <!-- named projects go here when they are ready: a line each, with what it was and what it did -->
+              <ul class="readme__log">
+                <li><span class="readme__who">manufacturer</span> Built their manufacturing flow in Odoo end to end. Quotes now carry a delivery date worked out from the load on each work centre, so sales promises what the shop floor can keep.</li>
+                <li><span class="readme__who">telecom company</span> Sales flow and product lifecycle management. Rebuilt the shipment-report import on python-calamine, a Rust-based reader: files of 30,000 to 50,000 rows went from 2 to 3 hours to about 5 minutes.</li>
+                <li><span class="readme__who">commodity trader, now</span> Fertiliser and grain imports and exports by sea, road and rail. Modelling multi-leg freight trips, and sales and purchase contracts with and without commitment.</li>
+              </ul>
               <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20ERP%20work">mail me about this</a>
             </div>
           </li>
@@ -80,7 +84,10 @@
             <div class="readme" id="readme-voice">
               <p class="cmd"><span class="prompt">$</span> cat voice/README</p>
               <p class="readme__text">VoIP systems, and automated answering-machine detection: telling a live person from a voicemail greeting, so every call goes where it should.</p>
-              <!-- named projects go here when they are ready: a line each, with what it was and what it did -->
+              <ul class="readme__log">
+                <li><span class="readme__who">contact centre</span> Odoo as the back end and ticketing system for a cloud VoIP tool, integrated end to end.</li>
+                <li><span class="readme__who">answering-machine detection</span> Three stages: a fast Fourier transform listens for the beep, heuristics check whether the speech has a human rhythm, and a small language model makes the final call between person and machine.</li>
+              </ul>
               <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20voice%20and%20VoIP%20work">mail me about this</a>
             </div>
           </li>
@@ -89,7 +96,11 @@
             <div class="readme" id="readme-integrations">
               <p class="cmd"><span class="prompt">$</span> cat integrations/README</p>
               <p class="readme__text">Third-party integration: connecting outside services and APIs to the systems that depend on them, so data moves without anyone copying it by hand.</p>
-              <!-- named projects go here when they are ready: a line each, with what it was and what it did -->
+              <ul class="readme__log">
+                <li><span class="readme__who">Google Drive</span> A one-to-one mirror: folders and subfolders in Drive appear the same way in Odoo. Files stay in Drive and Odoo keeps the links, so the database stays small.</li>
+                <li><span class="readme__who">biometric attendance</span> Factory-floor devices wired into Odoo, so the manufacturer knows which worker is on which shop floor and at which machine.</li>
+                <li><span class="readme__who">WhatsApp and Meta</span> WhatsApp and Meta&rsquo;s business tools connected to Odoo.</li>
+              </ul>
               <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20integration%20work">mail me about this</a>
             </div>
           </li>
@@ -98,7 +109,9 @@
             <div class="readme" id="readme-automation">
               <p class="cmd"><span class="prompt">$</span> cat automation/README</p>
               <p class="readme__text">System creation and automation: building the tools that take repetitive work off people.</p>
-              <!-- named projects go here when they are ready: a line each, with what it was and what it did -->
+              <ul class="readme__log">
+                <li><span class="readme__who">email to sale order</span> An order email with the right keywords becomes a sale order without anyone typing it in. Its attachments go to Google Drive and link back to the order.</li>
+              </ul>
               <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20automation%20work">mail me about this</a>
             </div>
           </li>
@@ -107,7 +120,9 @@
             <div class="readme" id="readme-slm">
               <p class="cmd"><span class="prompt">$</span> cat slm/README</p>
               <p class="readme__text">Small language model training, and integrating AI into the products people already use.</p>
-              <!-- named projects go here when they are ready: a line each, with what it was and what it did -->
+              <ul class="readme__log">
+                <li><span class="readme__who">answering-machine model</span> Trained a small language model on public data to tell a recorded greeting from a live person. It is the last stage of the detector in voice/.</li>
+              </ul>
               <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20AI%20and%20language%20model%20work">mail me about this</a>
             </div>
           </li>
