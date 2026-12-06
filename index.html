@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1116">
+<title>Prakhar Pratap: this terminal is watching you</title>
+<meta name="description" content="Prakhar Pratap, software engineer: ERP delivery, voice automation, integrations and applied AI. A page that watches you back.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="canonical" href="https://prakhar224pratap.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://prakhar224pratap.github.io/">
+<meta property="og:title" content="Prakhar Pratap: this terminal is watching you">
+<meta property="og:description" content="Software engineer: ERP delivery, voice automation, integrations and applied AI. A page that watches you back.">
+<meta property="og:image" content="https://prakhar224pratap.github.io/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A pink terminal screen that reads: This terminal is watching you. Prakhar Pratap, software engineer.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>(() => { const r = document.documentElement, q = new URLSearchParams(location.search); r.classList.add('js'); if (q.has('plain')) r.classList.add('plain'); const p = q.get('phosphor'); if (['green', 'amber', 'white'].includes(p)) r.dataset.phosphor = p; })();</script>
+</head>
+<body>
+<div class="boot" aria-hidden="true"><i class="boot__half boot__half--top"></i><i class="boot__beam"></i><i class="boot__half boot__half--bottom"></i></div>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top" id="top-bar">
+  <div class="banner"><p class="container banner__in"><span>tty1</span> <span id="since">watching since you arrived</span><label class="phos"><span class="phos__cmd">$ set phosphor</span> <select id="phosphor" aria-label="Screen colour"><option value="pink">pink</option><option value="green">green</option><option value="amber">amber</option><option value="white">white</option></select></label></p></div>
+  <nav class="bar" aria-label="Main">
+    <div class="container bar__in">
+      <a class="mark" href="#top">Prakhar Pratap</a>
+      <span class="bar__end"><button class="link toggle" id="watch-toggle" type="button" aria-pressed="false">Stop watching</button>
+      <a class="link" href="#mail">Say hello</a></span>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="top" aria-labelledby="hero-h">
+    <div class="container hero__in">
+      <div class="field">
+        <canvas class="glyphs" id="glyphs" aria-hidden="true"></canvas>
+        <pre class="log" id="log" role="log" aria-live="polite" aria-label="What this terminal has noticed"><span class="ln ln--cmd"><span class="prompt">$</span> watch --you</span><span class="ln">no script, so I see nothing.</span><span class="ln">you are unobserved. enjoy it.</span></pre>
+      </div>
+      <div class="hero__base">
+        <h1 id="hero-h" data-text="This terminal is watching you."><span class="w">This terminal is watching you.</span><span class="p">Prakhar Pratap.</span></h1>
+        <p class="lead"><span class="w">It has been writing since you arrived.</span><span class="p">Software engineer. ERP delivery, voice automation, integrations and applied AI.</span></p>
+        <div class="actions">
+          <a class="btn btn--primary" href="#mail"><span class="w">Say hello back</span><span class="p">Say hello</span></a>
+          <a class="link w" href="#receipt">See what it saw</a><a class="link p" href="#who">See the work</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="who" id="who" aria-labelledby="w-h">
+    <div class="container who__in">
+      <div class="who__id">
+        <p class="cmd w"><span class="prompt">$</span> whoami</p>
+        <h2 id="w-h" data-text="Prakhar Pratap.&#10;The one watching."><span class="w">Prakhar Pratap.<br>The one watching.</span><span class="p">What I work on.</span></h2>
+        <p class="who__bio">Software engineer. I take ERP systems from the first module to delivery, wire telephony and third-party services into them, and put small language models to work inside.</p>
+      </div>
+      <div class="who__ls">
+        <p class="cmd w"><span class="prompt">$</span> ls ~/work</p>
+        <ul class="ls">
+          <li id="dir-erp">
+            <button class="dir" type="button" aria-expanded="false" aria-controls="readme-erp"><span class="ls__name">erp/</span><span class="ls__what">end-to-end ERP builds and deliveries</span></button>
+            <div class="readme" id="readme-erp">
+              <p class="cmd"><span class="prompt">$</span> cat erp/README</p>
+              <p class="readme__text">ERP development and end-to-end deliveries: taking the system a business runs on from its first module to a working rollout.</p>
+              <!-- named projects go here when they are ready: a line each, with what it was and what it did -->
+              <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20ERP%20work">mail me about this</a>
+            </div>
+          </li>
+          <li id="dir-voice">
+            <button class="dir" type="button" aria-expanded="false" aria-controls="readme-voice"><span class="ls__name">voice/</span><span class="ls__what">VoIP systems and automated answering-machine detection</span></button>
+            <div class="readme" id="readme-voice">
+              <p class="cmd"><span class="prompt">$</span> cat voice/README</p>
+              <p class="readme__text">VoIP systems, and automated answering-machine detection: telling a live person from a voicemail greeting, so every call goes where it should.</p>
+              <!-- named projects go here when they are ready: a line each, with what it was and what it did -->
+              <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20voice%20and%20VoIP%20work">mail me about this</a>
+            </div>
+          </li>
+          <li id="dir-integrations">
+            <button class="dir" type="button" aria-expanded="false" aria-controls="readme-integrations"><span class="ls__name">integrations/</span><span class="ls__what">third-party services wired into the systems that need them</span></button>
+            <div class="readme" id="readme-integrations">
+              <p class="cmd"><span class="prompt">$</span> cat integrations/README</p>
+              <p class="readme__text">Third-party integration: connecting outside services and APIs to the systems that depend on them, so data moves without anyone copying it by hand.</p>
+              <!-- named projects go here when they are ready: a line each, with what it was and what it did -->
+              <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20integration%20work">mail me about this</a>
+            </div>
+          </li>
+          <li id="dir-automation">
+            <button class="dir" type="button" aria-expanded="false" aria-controls="readme-automation"><span class="ls__name">automation/</span><span class="ls__what">system creation and the jobs nobody should do by hand</span></button>
+            <div class="readme" id="readme-automation">
+              <p class="cmd"><span class="prompt">$</span> cat automation/README</p>
+              <p class="readme__text">System creation and automation: building the tools that take repetitive work off people.</p>
+              <!-- named projects go here when they are ready: a line each, with what it was and what it did -->
+              <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20automation%20work">mail me about this</a>
+            </div>
+          </li>
+          <li id="dir-slm">
+            <button class="dir" type="button" aria-expanded="false" aria-controls="readme-slm"><span class="ls__name">slm/</span><span class="ls__what">small language model training and AI integration</span></button>
+            <div class="readme" id="readme-slm">
+              <p class="cmd"><span class="prompt">$</span> cat slm/README</p>
+              <p class="readme__text">Small language model training, and integrating AI into the products people already use.</p>
+              <!-- named projects go here when they are ready: a line each, with what it was and what it did -->
+              <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20AI%20and%20language%20model%20work">mail me about this</a>
+            </div>
+          </li>
+          <li id="dir-ask-the-data">
+            <button class="dir" type="button" aria-expanded="false" aria-controls="readme-ask-the-data"><span class="ls__name">ask-the-data/</span><span class="ls__what">charts drawn from questions asked in plain language</span></button>
+            <div class="readme" id="readme-ask-the-data">
+              <p class="cmd"><span class="prompt">$</span> cat ask-the-data/README</p>
+              <p class="readme__text">Data visualisation through natural language: ask a question in plain words, get the chart that answers it.</p>
+              <!-- named projects go here when they are ready: a line each, with what it was and what it did -->
+              <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20natural-language%20data%20work">mail me about this</a>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="receipt-sec" id="receipt" aria-labelledby="r-h">
+    <div class="container receipt-grid">
+      <div class="receipt-intro">
+        <h2 id="r-h" data-text="Your visit, itemised.">Your visit, itemised.</h2>
+        <p>Counted while you read. It has not stopped counting.</p>
+        <button class="btn btn--quiet" id="reprint" type="button" hidden>Print it</button>
+        <p class="visually-hidden" id="r-status" aria-live="polite"></p>
+      </div>
+      <figure class="receipt" aria-labelledby="r-cap">
+        <div class="paper" id="paper">
+          <p class="r-head"><span class="r-name">prakhar pratap</span>terminal 01, this tab</p>
+          <p class="r-time" id="r-time">not printed: no script, nothing counted</p>
+          <table class="items">
+            <tbody>
+              <tr><th scope="row">time here</th><td class="num" data-k="time">--</td></tr>
+              <tr><th scope="row">scrolled</th><td class="num" data-k="scroll">--</td></tr>
+              <tr><th scope="row" id="l-travel">cursor travel</th><td class="num" data-k="travel">--</td></tr>
+              <tr><th scope="row">clicks</th><td class="num" data-k="clicks">--</td></tr>
+              <tr><th scope="row">keys pressed</th><td class="num" data-k="keys">--</td></tr>
+              <tr><th scope="row">times you left</th><td class="num" data-k="left">--</td></tr>
+              <tr><th scope="row" id="l-stare">longest stare</th><td class="num" data-k="stare">--</td></tr>
+            </tbody>
+          </table>
+          <div class="map">
+            <canvas class="heat" id="heat" width="88" height="64" role="img" aria-label="Where your cursor spent its time on this page, top to bottom, printed as a dithered map"></canvas>
+            <ul class="map__keys" aria-hidden="true">
+              <li data-sec=".hero">the word you</li>
+              <li data-sec="#who">who is watching</li>
+              <li data-sec="#receipt">your receipt</li>
+              <li data-sec=".diff-sec">what it keeps</li>
+              <li data-sec="#mail">the email</li>
+            </ul>
+          </div>
+          <p class="r-cap" id="r-cap-text">where your cursor lingered, top of the page to the bottom</p>
+          <p class="r-total"><span>held in this tab</span><span class="num" id="r-held">--</span></p>
+          <p class="r-total r-total--kept"><span>kept after you leave</span><span class="num">0 bytes</span></p>
+          <p class="r-foot">thank you for being watched</p>
+        </div>
+        <figcaption id="r-cap" class="visually-hidden">A receipt of this visit, counted in your browser</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="diff-sec" aria-labelledby="d-h">
+    <div class="container">
+      <div class="sec-head">
+        <h2 id="d-h" data-text="What it keeps.">What it keeps.</h2>
+        <p>Most pages watch you too. They just never show you the notes.</p>
+      </div>
+      <div class="diff" role="group" aria-label="What most websites keep, compared with what this page keeps">
+        <div class="diff__head"><span>--- most websites</span><span>+++ this page</span></div>
+        <p class="diff__hunk"><span class="gut">1</span><span>@@ what most sites send home @@</span></p>
+        <p class="del"><span class="gut">2</span><span class="t">cookies set on arrival</span></p>
+        <p class="del"><span class="gut">3</span><span class="t">an analytics script</span></p>
+        <p class="del"><span class="gut">4</span><span class="t">a tracking pixel</span></p>
+        <p class="diff__hunk"><span class="gut">5</span><span>@@ what this page keeps, in your tab, until you close it @@</span></p>
+        <p class="add"><span class="gut">6</span><span class="t" data-live="who">your time zone, your window, your hand</span></p>
+        <p class="add"><span class="gut">7</span><span class="t" data-live="how">how long you stayed, how far you scrolled, how often you stared</span></p>
+        <p class="add"><span class="gut">8</span><span class="t" data-live="where">a map of where you rested, printed on your receipt</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" id="mail" aria-labelledby="m-h">
+    <div class="container close__in">
+      <h2 id="m-h" data-text="Someone is on the other end.">Someone is on the other end.</h2>
+      <p class="bio">If you need ERP, telephony or AI work built and shipped, I read every message that lands here.</p>
+      <div class="term">
+        <p class="said" id="said"></p>
+        <p class="mail-row"><span class="prompt">$ mail</span> <a class="mail" href="mailto:prakhar224pratap@gmail.com">prakhar224pratap<wbr>@gmail.com</a><span class="caret-slot" id="caret-slot"></span></p>
+        <button class="btn btn--quiet" id="copy" type="button" hidden>Copy the address</button>
+        <p class="gh-row"><span class="prompt">$ open</span> <a class="link" href="https://github.com/prakhar224pratap">github.com/prakhar224pratap</a></p>
+        <div class="shell" id="shell">
+          <pre class="shell__out" id="shell-out" role="log" aria-live="polite" aria-label="Terminal replies"></pre>
+          <label class="shell__in"><span class="prompt" aria-hidden="true">$</span><input id="shell-in" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="say something, or type help" aria-label="Type a command for the terminal, or type help"></label>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="colophon">
+  <div class="container">
+    <p>Prakhar Pratap, typed on this machine, set in Martian Mono and served from here like everything else.</p>
+  </div>
+</footer>
+
+<div class="interrupt" id="interrupt" aria-hidden="true"><p class="interrupt__line" id="interrupt-line"></p></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

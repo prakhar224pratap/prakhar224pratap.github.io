@@ -1,0 +1,46 @@
+:root {
+  color-scheme: dark;
+  /* phosphor: every pink below is this hue at this strength; the banner's switch changes both */
+  --ph: 352; --pc: 1;
+  --banner-h: 28px;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(72% 0.15 27); --color-success: oklch(76% 0.13 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(12.5% calc(0.014 * var(--pc)) calc(var(--ph) - 2)); --color-paper-2: oklch(16% calc(0.02 * var(--pc)) calc(var(--ph) - 2)); --color-paper-3: oklch(20.5% calc(0.028 * var(--pc)) calc(var(--ph) - 2));
+  --color-ink: oklch(94% calc(0.03 * var(--pc)) calc(var(--ph) - 2)); --color-ink-2: oklch(84% calc(0.07 * var(--pc)) calc(var(--ph) - 2)); --color-muted: oklch(68% calc(0.09 * var(--pc)) calc(var(--ph) - 2));
+  --color-rule: oklch(27% calc(0.035 * var(--pc)) calc(var(--ph) - 2)); --color-rule-2: oklch(38% calc(0.055 * var(--pc)) calc(var(--ph) - 2));
+  --color-accent: oklch(78% calc(0.17 * var(--pc)) var(--ph)); --color-accent-ink: oklch(14% calc(0.025 * var(--pc)) calc(var(--ph) - 2)); --color-focus: oklch(78% calc(0.17 * var(--pc)) var(--ph));
+  --color-accent-wash: oklch(24% calc(0.075 * var(--pc)) var(--ph));
+  --glyph-0: oklch(30% calc(0.07 * var(--pc)) calc(var(--ph) - 2)); --glyph-1: oklch(38% calc(0.09 * var(--pc)) calc(var(--ph) - 2)); --glyph-2: oklch(47% calc(0.12 * var(--pc)) calc(var(--ph) - 1)); --glyph-3: oklch(57% calc(0.15 * var(--pc)) calc(var(--ph) - 1));
+  --glyph-4: oklch(66% calc(0.17 * var(--pc)) var(--ph)); --glyph-5: oklch(74% calc(0.18 * var(--pc)) var(--ph)); --glyph-6: oklch(82% calc(0.15 * var(--pc)) var(--ph)); --glyph-7: oklch(92% calc(0.08 * var(--pc)) calc(var(--ph) - 2));
+  --scanline: oklch(6% calc(0.02 * var(--pc)) calc(var(--ph) - 2) / 0.4);
+  --scanline-page: oklch(4% calc(0.02 * var(--pc)) calc(var(--ph) - 2) / 0.28); --vignette: oklch(4% calc(0.02 * var(--pc)) calc(var(--ph) - 2) / 0.55); --phosphor: oklch(78% calc(0.17 * var(--pc)) var(--ph) / 0.35); --roll: oklch(78% calc(0.17 * var(--pc)) var(--ph) / 0.045); --veil: oklch(8% calc(0.02 * var(--pc)) calc(var(--ph) - 2) / 0.82); --screen-off: oklch(3% calc(0.01 * var(--pc)) var(--ph));
+  --color-thermal: oklch(95% calc(0.022 * var(--pc)) calc(var(--ph) - 2)); --color-thermal-ink: oklch(22% calc(0.05 * var(--pc)) calc(var(--ph) - 2)); --color-thermal-muted: oklch(45% calc(0.07 * var(--pc)) calc(var(--ph) - 2)); --color-thermal-rule: oklch(76% calc(0.05 * var(--pc)) calc(var(--ph) - 2));
+  --color-print-paper: oklch(99.5% calc(0.005 * var(--pc)) calc(var(--ph) - 2)); --color-print-ink: oklch(16% calc(0.01 * var(--pc)) calc(var(--ph) - 2));
+  --font-display: "Martian Mono", ui-monospace, monospace; --font-body: var(--font-display); --font-outlier: var(--font-display);
+  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px; --shadow-card: none;
+  --tracking-display: -0.02em; --display-weight: 500; --stretch-display: 112.5%; --stretch-body: 87.5%;
+}
+
+/* phosphors a CRT could have shipped with */
+:root[data-phosphor="green"] { --ph: 148; --pc: 1; }
+:root[data-phosphor="amber"] { --ph: 72; --pc: 1; }
+:root[data-phosphor="white"] { --ph: 250; --pc: 0.15; }
+
+/* plain: the visitor asked it to stop watching. A calm, light, readable page */
+:root.plain {
+  color-scheme: light;
+  --color-paper: oklch(98% calc(0.008 * var(--pc)) var(--ph)); --color-paper-2: oklch(95.5% calc(0.014 * var(--pc)) var(--ph)); --color-paper-3: oklch(92% calc(0.02 * var(--pc)) var(--ph));
+  --color-ink: oklch(21% calc(0.02 * var(--pc)) var(--ph)); --color-ink-2: oklch(36% calc(0.03 * var(--pc)) var(--ph)); --color-muted: oklch(47% calc(0.04 * var(--pc)) var(--ph));
+  --color-rule: oklch(89% calc(0.015 * var(--pc)) var(--ph)); --color-rule-2: oklch(81% calc(0.02 * var(--pc)) var(--ph));
+  --color-accent: oklch(49% calc(0.16 * var(--pc)) var(--ph)); --color-accent-ink: oklch(98.5% calc(0.008 * var(--pc)) var(--ph)); --color-focus: oklch(49% calc(0.16 * var(--pc)) var(--ph));
+  --font-plain: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-plain); --font-body: var(--font-plain);
+  --stretch-display: 100%; --stretch-body: 100%; --tracking-display: -0.025em; --display-weight: 650;
+}

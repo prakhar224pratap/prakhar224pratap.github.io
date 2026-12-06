@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c1116">
+<meta name="robots" content="noindex">
+<title>Nothing lives here: Prakhar Pratap</title>
+<!-- root-absolute paths so this page styles itself at any depth -->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preload" href="/fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="banner"><p class="container banner__in"><span>tty1</span> <span>you took a wrong turn</span></p></div>
+  <nav class="bar" aria-label="Main">
+    <div class="container bar__in">
+      <a class="mark" href="/">Prakhar Pratap</a>
+    </div>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="close lost" aria-labelledby="lost-h">
+    <div class="container close__in">
+      <p class="cmd"><span class="prompt">$</span> cd <span id="where">that-page</span></p>
+      <h1 id="lost-h">Nothing lives here.</h1>
+      <p class="bio">No such file or directory. I watched you look for it anyway.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="/">Back to the terminal</a>
+        <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=A%20broken%20link%20on%20your%20site">Tell me what broke</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>(() => { const p = decodeURIComponent(location.pathname).replace(/^\/+/, ''); if (p && p !== '404.html') document.getElementById('where').textContent = p.length > 60 ? p.slice(0, 59) + '…' : p; })();</script>
+</body>
+</html>
