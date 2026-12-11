@@ -21,11 +21,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Prakhar Pratap","url":"https://prakhar224pratap.github.io/","jobTitle":"Software engineer","email":"mailto:prakhar224pratap@gmail.com","sameAs":["https://github.com/prakhar224pratap","https://www.linkedin.com/in/prakhar224pratap"],"knowsAbout":["Odoo","ERP development","Odoo manufacturing","VoIP integration","Answering machine detection","Third-party integration","Google Drive integration","Small language models","Natural language data visualisation","Python"]}</script>
 <link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261212024123">
-<link rel="modulepreload" href="js/format.js?v=20261212024123">
-<link rel="modulepreload" href="js/verdict.js?v=20261212024123">
-<link rel="modulepreload" href="js/shell.js?v=20261212024123">
-<link rel="modulepreload" href="js/focus.js?v=20261212024123">
+<link rel="stylesheet" href="style.css?v=20261212024739">
+<link rel="modulepreload" href="js/format.js?v=20261212024739">
+<link rel="modulepreload" href="js/verdict.js?v=20261212024739">
+<link rel="modulepreload" href="js/shell.js?v=20261212024739">
+<link rel="modulepreload" href="js/focus.js?v=20261212024739">
+<link rel="modulepreload" href="js/audit.js?v=20261212024739">
 <script>(() => { const r = document.documentElement, q = new URLSearchParams(location.search); r.classList.add('js'); if (q.has('plain')) r.classList.add('plain'); const p = q.get('phosphor'); if (['green', 'amber', 'white'].includes(p)) r.dataset.phosphor = p; })();</script>
 </head>
 <body>
@@ -200,6 +201,11 @@
         <p class="diff__hunk"><span class="gut">9</span><span>@@ what leaves your tab @@</span></p>
         <p class="add"><span class="gut">10</span><span class="t">nothing, unless you ask the shell to: wake, knock, send or check. my server keeps none of it, except a message you send, until I read it (or a day, if I keep it to reply). its host logs each request, and so does github, which served you this page</span></p>
       </div>
+      <div class="audit-row" id="audit-row" hidden>
+        <button class="btn btn--quiet" id="audit-btn" type="button">Check it yourself</button>
+        <p class="audit-note">Reads what your own browser recorded about this page. Sends nothing.</p>
+      </div>
+      <pre class="audit" id="audit-out" role="status" aria-live="polite" hidden></pre>
     </div>
   </section>
 
@@ -236,6 +242,6 @@
 
 <div class="interrupt" id="interrupt" aria-hidden="true"><p class="interrupt__line" id="interrupt-line"></p></div>
 
-<script type="module" src="app.js?v=20261212024123"></script>
+<script type="module" src="app.js?v=20261212024739"></script>
 </body>
 </html>

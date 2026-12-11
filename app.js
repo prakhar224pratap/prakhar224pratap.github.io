@@ -3,10 +3,11 @@
 // talks to my server, and only when you type one.
 // The pure parts (formatting, the closing verdict, reading the shell, ?focus=) live in js/ and
 // are tested with `node --test`.
-import { clock, secs, dur } from './js/format.js?v=20261212024123';
-import { countFacts, verdict } from './js/verdict.js?v=20261212024123';
-import { classify, probeReply, wordReply } from './js/shell.js?v=20261212024123';
-import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212024123';
+import { clock, secs, dur } from './js/format.js?v=20261212024739';
+import { countFacts, verdict } from './js/verdict.js?v=20261212024739';
+import { classify, probeReply, wordReply } from './js/shell.js?v=20261212024739';
+import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212024739';
+import { auditReport } from './js/audit.js?v=20261212024739';
 
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -504,7 +505,8 @@ import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212024123';
 
   let reprints = 0;
   // a real printer: the paper feeds out on screen, then the print dialog takes the receipt alone
-  const toPrinter = () => setTimeout(() => print(), reduced ? 0 : 950);
+  let printAsked = 0;
+  const toPrinter = () => { printAsked = Date.now(); setTimeout(() => print(), reduced ? 0 : 950); };
   reprint.addEventListener('click', () => {
     if (!printed) { firstPrint(); return toPrinter(); }
     printReceipt();
@@ -728,8 +730,20 @@ import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212024123';
   const shHistory = [];
   let shAt = 0, shMessage = '', shTicket = '';
   const hashTicket = () => (location.hash.match(/^#drop=([a-z2-7]{26})$/i) || [])[1] || '';
-  const viaHub = (fn) => import('./hub.js?v=20261212024123').then(fn); // the version stops browsers using a stale copy
+  let hubLoaded = false;
+  const viaHub = (fn) => { hubLoaded = true; return import('./hub.js?v=20261212024739').then(fn); }; // the version stops browsers using a stale copy
   const slow = () => shPrint('my server is slow to answer. it may be waking up...', 'echo');
+  const storeKeys = (k) => { try { return window[k].length; } catch { return null; } };
+  const audit = () => auditReport({
+    entries: [...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')],
+    pageOrigin: location.origin,
+    cookie: document.cookie,
+    localKeys: storeKeys('localStorage'),
+    sessionKeys: storeKeys('sessionStorage'),
+    hubLoaded,
+    animating: Boolean(raf),
+    serviceWorker: Boolean(navigator.serviceWorker && navigator.serviceWorker.controller),
+  });
   const shPrint = (text, cls) => {
     for (const line of String(text).split('\n')) {
       const ln = document.createElement('span');
@@ -742,7 +756,7 @@ import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212024123';
   const dirKeys = [...document.querySelectorAll('.dir')].map((b) => b.closest('li').id.replace('dir-', ''));
   const readmeOf = (k) => { const r = document.querySelector(`#readme-${k}`); const log = [...r.querySelectorAll('.readme__log li')].map((li) => { const who = li.querySelector('.readme__who').textContent; return `- ${who}: ${li.textContent.replace(who, '').trim()}`; }); return [r.querySelector('.readme__text').textContent.trim(), ...log].join('\n'); };
   const COMMANDS = {
-    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or just type a sentence)\ncheck      see if I replied, with your ticket\nwatch      follow your message live until I answer\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
+    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or just type a sentence)\ncheck      see if I replied, with your ticket\nwatch      follow your message live until I answer\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\naudit      check what this page sent and stored\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
     whoami: () => 'Prakhar Pratap. software engineer: ERP, voice, integrations, automation, applied AI.',
     ls: () => dirKeys.map((k) => `${k}/`).join('  '),
     cd: (arg) => (arg && !/^(~|\.\.?|\/)\/?$/.test(arg) ? COMMANDS.cat(arg) : 'there is only ~/work here. try ls'),
@@ -783,6 +797,7 @@ import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212024123';
       if (!ticket) return 'check needs your ticket: check <ticket>';
       return viaHub((hub) => hub.check(ticket, { onSlow: slow }));
     },
+    audit: () => audit(),
     receipt: () => { $('#receipt').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); return 'scrolling up to your receipt.'; },
     stop: () => { setTimeout(() => { if (!plainNow()) toggle.click(); }, 400); return 'fine.'; },
     clear: () => { shOut.textContent = ''; return null; },
@@ -863,6 +878,38 @@ import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212024123';
     say(`you typed "${raw.slice(0, 32)}${raw.length > 32 ? '...' : ''}"`);
   });
   if (hashTicket()) shPrint('you came back with a ticket. type check to see if I replied, or watch to follow it live.');
+  /* ---------- the audit button under the diff: the same report the shell prints ---------- */
+  const auditRow = $('#audit-row'), auditOut = $('#audit-out');
+  auditRow.hidden = false;
+  $('#audit-btn').addEventListener('click', () => {
+    auditOut.textContent = audit();
+    auditOut.hidden = false;
+    say('you checked my claims. good.');
+  });
+
+  /* ---------- for the engineers: what the page notices about how you read it ---------- */
+  const accent = getComputedStyle(root).getPropertyValue('--color-accent').trim();
+  console.log(
+    `%cyou opened the console. nothing here is minified.%c\n\napp.js       everything you see, plain modules, no build step\nhub.js       not loaded until you ask the shell to talk to my server\naudit        type it in the shell: what this page sent and stored\n\nsource:      github.com/prakhar224pratap/prakhar224pratap.github.io\nthe server:  github.com/prakhar224pratap/vending-machine`,
+    `color: ${accent}; font-weight: bold;`, '',
+  );
+  let toldDevtools = false;
+  addEventListener('keydown', (e) => {
+    const inspect = e.key === 'F12' || ((e.ctrlKey || e.metaKey) && (e.shiftKey || e.altKey) && /^Key[IJC]$/.test(e.code));
+    if (!inspect || toldDevtools) return;
+    toldDevtools = true;
+    say('opening devtools? nothing is minified. have a look around.');
+  });
+  document.addEventListener('copy', () => {
+    const text = String(getSelection() || '').trim();
+    if (!text) return;
+    if (text.includes(MAIL)) say('you copied my address by hand. good.');
+    else say(`you copied "${text.slice(0, 28)}${text.length > 28 ? '...' : ''}". taking notes. so am I.`);
+  });
+  addEventListener('beforeprint', () => {
+    if (Date.now() - printAsked > 5000) say('printing? you get your receipt, not the page. the rest stays on screen.');
+  });
+
   // "/" anywhere jumps to the prompt, as in a real terminal
   addEventListener('keydown', (e) => {
     if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || plainNow()) return;
