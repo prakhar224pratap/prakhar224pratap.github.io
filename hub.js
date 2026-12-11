@@ -99,7 +99,7 @@ export async function send(message, { onSlow, onTicket }) {
     onTicket(ticket);
     const link = `${location.origin}${location.pathname}#drop=${ticket}`;
     return [
-      'sent. it waits on my server, unread, until I open it. ten minutes after I read it, it is deleted\n(my host\'s own nightly backups may hold a copy for up to 3 days).',
+      'sent. it waits on my server, unread, until I open it. ten minutes after I read it, it is deleted\n(a day, if I keep it to reply. my host\'s own nightly backups may hold a copy for up to 3 days).',
       `your ticket: ${ticket}`,
       'to read my reply, come back with this link. nothing on this page keeps it for you:',
       link,
@@ -121,7 +121,7 @@ export async function check(ticket, { onSlow }) {
     return unreachable;
   }
   if (st.state === 'unread') return 'not read yet. it is still waiting for me.';
-  if (st.state === 'read') return `I read it ${ago(st.read_at)}. your message is deleted from my server ten minutes after I read it. no reply yet, so check again later.`;
+  if (st.state === 'read') return `I read it ${ago(st.read_at)}. your message is deleted from my server ten minutes after I read it, or a day if I kept it to reply. no reply yet, so check again later.`;
   if (st.reply) return `my reply, from ${ago(st.replied_at)}:\n\n${st.reply}\n\nit is deleted from my server ten minutes after you first saw it. copy it if you want to keep it.`;
   return `you collected my reply ${ago(st.collected_at)}. it is deleted. nothing of this conversation is left on my server.`;
 }

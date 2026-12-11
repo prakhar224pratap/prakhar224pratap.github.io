@@ -16,7 +16,7 @@
   const seen = { scroll: 0, travel: 0, clicks: 0, keys: 0, left: 0, stare: 0 };
   let lastY = scrollY, lastX = null, lastPY = null, lastMove = Date.now(), hiddenAt = 0;
   const since = $('#since');
-  let echoUntil = 0, heroInView = true, selections = 0, jumpedAt = 0;
+  let echoUntil = 0, heroInView = true, selections = 0, jumpedAt = 0, opened = 0;
 
 
   /* ---------- the field: "you", printed in glyphs, stirred by your cursor ---------- */
@@ -182,15 +182,19 @@
   const arrivedAt = clock();
   glyphText = `${tz} ${innerWidth}x${innerHeight} ${ref || 'no referrer'} ${coarse ? 'finger' : 'mouse'} ${arrivedAt} ${navigator.language} `;
   say('printing you with what I know');
-  inkText = glyphText.replace(/\s+/g, '');
-  const feedGlyphs = (words) => { glyphText = `${words} ${glyphText}`.slice(0, 480); inkText = glyphText.replace(/\s+/g, ''); if (trail) { base && wake(); } };
+  // what it knows, as notes: items split by '/', the words inside one by '_' (a space would punch a hole in the letters)
+  const notes = [tz, `${innerWidth}x${innerHeight}`, ref || 'no referrer', coarse ? 'finger' : 'mouse', arrivedAt, navigator.language];
+  const inkOf = () => `${notes.map((n) => n.trim().replace(/\s+/g, '_')).join('/')}/`;
+  inkText = inkOf();
+  const feedGlyphs = (words) => { notes.unshift(words); while (inkOf().length > 480) notes.pop(); glyphText = notes.join(' '); inkText = inkOf(); if (trail) { base && wake(); } };
   setTimeout(() => { if (seen.travel === 0 && seen.scroll === 0) say('you have not moved yet', { heard: true }); }, 9000);
 
   /* ---------- banner clock ---------- */
   const banner = $('.banner');
   const tick = () => { if (plainNow()) { since.textContent = 'not watching. you asked me to stop.'; banner.classList.remove('is-speaking'); return; } if (Date.now() > echoUntil) { since.textContent = `watching for ${dur(secs(Date.now() - start))}`; banner.classList.remove('is-speaking'); } };
   tick(); setInterval(tick, 1000);
-  new IntersectionObserver(([e]) => { heroInView = e.isIntersecting; }, { threshold: 0.15 }).observe($('.hero'));
+  // past the hero the screen effects step back, so the reading parts stay easy on the eyes
+  new IntersectionObserver(([e]) => { heroInView = e.isIntersecting; root.classList.toggle('reading', !heroInView); }, { threshold: 0.15 }).observe($('.hero'));
   // a line the log writes while you are elsewhere on the page types itself into the banner
   function echo(text) {
     if (heroInView || plainNow()) return;
@@ -262,6 +266,10 @@
   let stares = 0, lastStareLine = 0, lastWhere = 'at the word you', whereAt = 0;
   let stillSaid = 0, lastStillLine = 0; // how far it has spoken into this stare: 0 nothing, 1 stopped, 2 still there, 3 waiting
   let stirred = false; // sitting still before your first input is arriving, not staring
+  let tookOver = false; // the full-screen takeover happens once a visit, at most
+  const TAKE_AT = 60000, TAKE_AGAIN = 90000;
+  // reading a README or typing to me is not idling: the takeover keeps out of the way
+  const busyReading = () => document.activeElement === $('#shell-in') || [...document.querySelectorAll('.readme.is-open')].some((r) => { const b = r.getBoundingClientRect(); return b.bottom > innerHeight * 0.2 && b.top < innerHeight * 0.8; });
   function stir() {
     const still = Date.now() - lastMove;
     const first = !stirred; stirred = true;
@@ -285,15 +293,15 @@
     if (still >= 6000 && movedEver && !stillSaid && Date.now() - lastStillLine > 45000) {
       stillSaid = 1; lastStillLine = Date.now();
       say(`you stopped moving ${where()}.`, { heard: true });
-    } else if (still >= 20000 && stillSaid < 2 && (stillSaid === 1 ? Date.now() - lastStillLine >= 12000 : !movedEver && Date.now() - lastStillLine > 45000)) {
+    } else if (still >= TAKE_AT && stillSaid < 2 && (stillSaid === 1 || Date.now() - lastStillLine > 45000)) {
       stillSaid = 2; lastStillLine = Date.now();
       say('still there?', { heard: true });
-      take('still there?');
-    } else if (still >= 40000 && stillSaid === 2 && Date.now() - lastStillLine >= 15000) {
+      if (!tookOver && !busyReading()) { tookOver = true; take('still there?'); }
+    } else if (still >= TAKE_AGAIN && stillSaid === 2) {
       stillSaid = 3; lastStillLine = Date.now();
       const line = `${secs(still)} s. I can wait longer than you.`;
       say(line, { heard: true });
-      take(line);
+      if (taken) take(line); // only inside the one takeover; otherwise it stays in the log
     }
     if (still >= 6000 && !reduced && !touch && heroInView && lastX != null && trail) {
       const r = gc.getBoundingClientRect();
@@ -570,21 +578,31 @@
     };
     step();
   }
+  // every fact this tab actually holds about you right now: counted, not claimed
+  function facts() {
+    const kept = [tz, innerWidth, devicePixelRatio, coarse, navigator.language, arrivedAt, // always seen
+      ref, seen.scroll, seen.travel, seen.clicks, seen.keys, seen.left, seen.stare, selections, opened];
+    const rested = heat.some((v) => v > 0) || cell >= 0;
+    const lookedAt = Object.values(lingered).some((v) => v >= 1000);
+    return 7 + kept.slice(6).filter(Boolean).length + (rested ? 1 : 0) + (lookedAt ? 1 : 0); // 7: the six above plus time here
+  }
   function closeLine() {
     const took = secs(Date.now() - start);
     const read = (k) => lingered[k] >= 1000;
+    const sawWork = lingered.who >= 3000 || opened > 0;
     let verdict;
-    if (Date.now() - jumpedAt < 4000) verdict = 'you came straight here. it noticed.';
+    if (took < 3) verdict = 'you came straight here.';
+    else if (Date.now() - jumpedAt < 4000) verdict = 'you came straight here. it noticed.';
     else if (read('receipt') && read('keeps')) verdict = 'you read all of it.';
     else if (!read('receipt') && !read('keeps')) verdict = 'you skipped to the end.';
     else verdict = read('receipt') ? 'you never looked at what it keeps.' : 'you never looked at your receipt.';
     const bits = [`${dur(took)}.`, verdict];
     if (seen.left) bits.push(`you left ${seen.left === 1 ? 'once' : `${seen.left} times`} and came back.`);
     if (stares) bits.push(`stared ${stares === 1 ? 'once' : `${stares} times`}.`);
-    // everything this tab holds about you, one per fact: zone, window, pixels, hand, referrer, language,
-    // arrival, time here, scroll, travel, clicks, keys, leaves, longest stare, where you rested, what you read
-    const known = 16 + (selections ? 1 : 0);
-    bits.push(`you know what I build. I know ${known} things about you. say something.`);
+    const known = facts();
+    bits.push(sawWork
+      ? `you know what I build. I know ${known} things about you. say something.`
+      : `I know ${known} things about you. you have not looked at what I build yet. it is just above. or say something.`);
     return bits.join(' ');
   }
   // as the line's place scrolls in from below, it is laid out; once the ask is half in view, it types
@@ -700,6 +718,7 @@
       btn.setAttribute('aria-expanded', String(open));
       panel.classList.toggle('is-open', open);
       if (open) {
+        opened++;
         typeOver(panel.querySelector('.readme__text'));
         say(`you opened ${btn.querySelector('.ls__name').textContent}`);
       }
@@ -711,7 +730,7 @@
   const shHistory = [];
   let shAt = 0, shMessage = '', shTicket = '';
   const hashTicket = () => (location.hash.match(/^#drop=([a-z2-7]{26})$/i) || [])[1] || '';
-  const viaHub = (fn) => import('./hub.js?v=20261212a').then(fn); // the version stops browsers using a stale copy
+  const viaHub = (fn) => import('./hub.js?v=20261212b').then(fn); // the version stops browsers using a stale copy
   const slow = () => shPrint('my server is slow to answer. it may be waking up...', 'echo');
   const shPrint = (text, cls) => {
     for (const line of String(text).split('\n')) {
@@ -724,10 +743,13 @@
   };
   const dirKeys = [...document.querySelectorAll('.dir')].map((b) => b.closest('li').id.replace('dir-', ''));
   const readmeOf = (k) => { const r = document.querySelector(`#readme-${k}`); const log = [...r.querySelectorAll('.readme__log li')].map((li) => { const who = li.querySelector('.readme__who').textContent; return `- ${who}: ${li.textContent.replace(who, '').trim()}`; }); return [r.querySelector('.readme__text').textContent.trim(), ...log].join('\n'); };
+  // the first words people try in a terminal; with these, a line is a probe, not a message
+  const UNIX = /^(pwd|ls|ll|la|cd|cat|rm|mv|cp|mkdir|rmdir|chmod|chown|sudo|su|uname|whoami|ps|htop|killall|df|du|uptime|ping|curl|wget|ssh|scp|git|npm|npx|node|python|python3|pip|vi|vim|nano|emacs|grep|whereis|ifconfig|ip|netstat|apt|apt-get|brew|yum|dnf|docker|kubectl|systemctl|shutdown|reboot|cd\.\.)$/i;
   const COMMANDS = {
-    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or just type it and press Enter)\ncheck      see if I replied, with your ticket\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
+    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or type a sentence and press Enter)\ncheck      see if I replied, with your ticket\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
     whoami: () => 'Prakhar Pratap. software engineer: ERP, voice, integrations, automation, applied AI.',
     ls: () => dirKeys.map((k) => `${k}/`).join('  '),
+    cd: (arg) => (arg && !/^(~|\.\.?|\/)\/?$/.test(arg) ? COMMANDS.cat(arg) : 'there is only ~/work here. try ls'),
     cat: (arg) => {
       const k = (arg || '').replace(/^~?\/?(work\/)?/, '').replace(/\/?(README)?$/i, '').toLowerCase();
       if (!k) return 'cat what? try: cat voice';
@@ -751,7 +773,7 @@
     knock: () => viaHub((hub) => hub.knock({ onSlow: slow })),
     send: (arg) => {
       const message = arg || shMessage;
-      if (!message) return 'type your message and press Enter. it comes straight to me.';
+      if (!message) return 'type a sentence and press Enter, or: send <your message>. it comes straight to me.';
       return viaHub((hub) => hub.send(message, { onSlow: slow, onTicket: (t) => { shTicket = t; shMessage = ''; } }));
     },
     check: (arg) => {
@@ -764,11 +786,11 @@
     clear: () => { shOut.textContent = ''; return null; },
     sudo: () => 'nice try. this terminal answers to nobody.',
     exit: () => 'there is no exit. there is stop.',
-    hello: () => 'hello. type a message and press Enter: it comes straight to me.',
+    hello: () => 'hello. type a sentence and press Enter: it comes straight to me.',
     echo: (arg) => arg || '',
     history: () => shHistory.join('\n') || 'nothing yet.',
   };
-  Object.assign(COMMANDS, { hi: COMMANDS.hello, hey: COMMANDS.hello, open: COMMANDS.cat, cd: COMMANDS.cat, quit: COMMANDS.exit, kill: COMMANDS.stop, email: COMMANDS.mail, contact: COMMANDS.mail });
+  Object.assign(COMMANDS, { hi: COMMANDS.hello, hey: COMMANDS.hello, open: COMMANDS.cat, quit: COMMANDS.exit, kill: COMMANDS.stop, email: COMMANDS.mail, contact: COMMANDS.mail });
   shIn.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       if (!shHistory.length) return;
@@ -786,10 +808,15 @@
     const [name, ...rest] = raw.split(/\s+/);
     const cmd = COMMANDS[name.toLowerCase()];
     let reply;
-    const takesArgs = /^(cat|open|cd|phosphor|echo|sudo|kill|send|check)$/i.test(name);
+    const takesArgs = /^(cat|open|cd|ls|phosphor|echo|sudo|kill|send|check)$/i.test(name);
     let pending = name.toLowerCase();
     if (cmd && (takesArgs || rest.length === 0)) reply = cmd(rest.join(' '));
-    else {
+    else if (UNIX.test(name)) {
+      // what a developer types into any terminal: answered, never sent to me by accident
+      reply = `${name}: not a real shell. to send that to me, type a sentence, or: send ${raw}`;
+    } else if (rest.length === 0) {
+      reply = `one word is not much of a message. type a sentence, or: send ${raw}`;
+    } else {
       // not a command: a message. it goes straight to my dead drop (mail stays as the other way)
       shMessage = raw;
       pending = 'send';

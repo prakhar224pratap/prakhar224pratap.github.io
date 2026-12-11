@@ -237,6 +237,15 @@ html:not(.js) .shell, html.plain .shell { display: none; }
 .shell__in { display: flex; align-items: baseline; gap: var(--space-xs); color: var(--color-accent); }
 .shell__in input { flex: 1; min-width: 0; padding: var(--space-xs) 0; border: 0; border-bottom: var(--rule-hair) solid var(--color-rule-2); border-radius: 0; background: transparent; color: var(--color-accent); font: inherit; font-size: max(16px, var(--text-md)); caret-color: var(--color-accent); }
 .shell__in input::placeholder { color: var(--color-muted); }
+.shell__hint { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
+.shell__help { color: var(--color-ink-2); }
+/* wide screens: the address keeps the full width; under it, the links on the left and the shell as its own pane on the right */
+@media (min-width: 60rem) {
+  .term { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr; column-gap: var(--gap-columns); align-items: start; }
+  .term > * { grid-column: 1 / -1; }
+  .term > #copy, .term > .gh-row { grid-column: 1 / span 5; }
+  .term > .shell { grid-column: 7 / -1; grid-row: 3 / span 4; width: auto; margin-top: 0; padding: var(--space-md) var(--space-lg) var(--space-lg); border: var(--rule-hair) solid var(--color-rule-2); background: var(--color-paper); min-height: 12rem; align-content: end; }
+}
 .shell__in input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-bottom-color: var(--color-accent); }
 
 /* ---------- power on: a beam across the middle, then the picture opens from it (CSS only, once per load) ---------- */
@@ -258,6 +267,11 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-modal); p
 body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 22vh; z-index: var(--z-modal); pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--roll) 70%, transparent); transform: translateY(-25vh); animation: roll 9s linear infinite; }
 @keyframes roll { to { transform: translateY(105vh); } }
+/* past the hero: the scanlines and vignette at half strength, the roll gone, no glow on the work */
+body::after, body::before { transition: opacity var(--dur-long) var(--ease-out); }
+html.reading body::after { opacity: 0.5; }
+html.reading body::before { opacity: 0; animation-play-state: paused; }
+.who h2, .who .ls__name { text-shadow: none; }
 .banner.is-speaking { background: var(--color-accent); color: var(--color-accent-ink); }
 
 /* the watcher takes the screen when you stop */

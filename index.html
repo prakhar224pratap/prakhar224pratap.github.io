@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Prakhar Pratap","url":"https://prakhar224pratap.github.io/","jobTitle":"Software engineer","email":"mailto:prakhar224pratap@gmail.com","sameAs":["https://github.com/prakhar224pratap","https://www.linkedin.com/in/prakhar224pratap"],"knowsAbout":["Odoo","ERP development","Odoo manufacturing","VoIP integration","Answering machine detection","Third-party integration","Google Drive integration","Small language models","Natural language data visualisation","Python"]}</script>
 <link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261212b">
 <script>(() => { const r = document.documentElement, q = new URLSearchParams(location.search); r.classList.add('js'); if (q.has('plain')) r.classList.add('plain'); const p = q.get('phosphor'); if (['green', 'amber', 'white'].includes(p)) r.dataset.phosphor = p; })();</script>
 </head>
 <body>
@@ -51,7 +51,7 @@
         <p class="lead"><span class="w">I’m Prakhar, an Odoo and AI engineer. This page watches you back.</span><span class="p">Software engineer. ERP delivery, voice automation, integrations and applied AI.</span></p>
         <div class="actions">
           <a class="btn btn--primary" href="#mail"><span class="w">Say hello back</span><span class="p">Say hello</span></a>
-          <a class="link w" href="#receipt">See what it saw</a><a class="link p" href="#who">See the work</a>
+          <a class="link" href="#who">See the work</a>
         </div>
       </div>
     </div>
@@ -68,8 +68,8 @@
         <p class="cmd w"><span class="prompt">$</span> ls ~/work</p>
         <ul class="ls">
           <li id="dir-erp">
-            <button class="dir" type="button" aria-expanded="false" aria-controls="readme-erp"><span class="ls__name">erp/</span><span class="ls__what">end-to-end ERP builds and deliveries</span></button>
-            <div class="readme" id="readme-erp">
+            <button class="dir" type="button" aria-expanded="true" aria-controls="readme-erp"><span class="ls__name">erp/</span><span class="ls__what">end-to-end ERP builds and deliveries</span></button>
+            <div class="readme is-open" id="readme-erp">
               <p class="cmd"><span class="prompt">$</span> cat erp/README</p>
               <p class="readme__text">ERP development and end-to-end deliveries: taking the system a business runs on from its first module to a working rollout.</p>
               <ul class="readme__log">
@@ -128,15 +128,7 @@
               <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20AI%20and%20language%20model%20work">mail me about this</a>
             </div>
           </li>
-          <li id="dir-ask-the-data">
-            <button class="dir" type="button" aria-expanded="false" aria-controls="readme-ask-the-data"><span class="ls__name">ask-the-data/</span><span class="ls__what">charts drawn from questions asked in plain language</span></button>
-            <div class="readme" id="readme-ask-the-data">
-              <p class="cmd"><span class="prompt">$</span> cat ask-the-data/README</p>
-              <p class="readme__text">Data visualisation through natural language: ask a question in plain words, get the chart that answers it.</p>
-              <!-- named projects go here when they are ready: a line each, with what it was and what it did -->
-              <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20natural-language%20data%20work">mail me about this</a>
-            </div>
-          </li>
+          <!-- ask-the-data/ (natural-language charts) returns when it has a named project to show -->
         </ul>
       </div>
     </div>
@@ -202,7 +194,7 @@
         <p class="add"><span class="gut">7</span><span class="t" data-live="how">how long you stayed, how far you scrolled, how often you stared</span></p>
         <p class="add"><span class="gut">8</span><span class="t" data-live="where">a map of where you rested, printed on your receipt</span></p>
         <p class="diff__hunk"><span class="gut">9</span><span>@@ what leaves your tab @@</span></p>
-        <p class="add"><span class="gut">10</span><span class="t">nothing, unless you ask the shell to: wake, knock, send or check. my server keeps none of it, except a message you send, until I read it once. its host still logs each request</span></p>
+        <p class="add"><span class="gut">10</span><span class="t">nothing, unless you ask the shell to: wake, knock, send or check. my server keeps none of it, except a message you send, until I read it (or a day, if I keep it to reply). its host logs each request, and so does github, which served you this page</span></p>
       </div>
     </div>
   </section>
@@ -218,8 +210,9 @@
         <p class="gh-row"><span class="prompt">$ open</span> <a class="link" href="https://github.com/prakhar224pratap">github.com/prakhar224pratap</a></p>
         <p class="gh-row"><span class="prompt">$ open</span> <a class="link" href="https://www.linkedin.com/in/prakhar224pratap">linkedin.com/in/prakhar224pratap</a></p>
         <div class="shell" id="shell">
+          <p class="shell__hint">a line straight to me: type a sentence and press Enter. <span class="shell__help">help</span> lists the rest.</p>
           <pre class="shell__out" id="shell-out" role="log" aria-live="polite" aria-label="Terminal replies"></pre>
-          <label class="shell__in"><span class="prompt" aria-hidden="true">$</span><input id="shell-in" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="type a message to me and press Enter, or help" aria-label="Type a message to Prakhar and press Enter, or type help for commands"></label>
+          <label class="shell__in"><span class="prompt" aria-hidden="true">$</span><input id="shell-in" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="type a sentence to me, or help" aria-label="Type a sentence to Prakhar and press Enter, or type help for commands"></label>
         </div>
       </div>
     </div>
@@ -234,6 +227,6 @@
 
 <div class="interrupt" id="interrupt" aria-hidden="true"><p class="interrupt__line" id="interrupt-line"></p></div>
 
-<script src="app.js?v=20261212a" defer></script>
+<script src="app.js?v=20261212b" defer></script>
 </body>
 </html>
