@@ -3,11 +3,11 @@
 // talks to my server, and only when you type one.
 // The pure parts (formatting, the closing verdict, reading the shell, ?focus=) live in js/ and
 // are tested with `node --test`.
-import { clock, secs, dur } from './js/format.js?v=20261212024739';
-import { countFacts, verdict } from './js/verdict.js?v=20261212024739';
-import { classify, probeReply, wordReply } from './js/shell.js?v=20261212024739';
-import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212024739';
-import { auditReport } from './js/audit.js?v=20261212024739';
+import { clock, secs, dur } from './js/format.js?v=20261212024858';
+import { countFacts, verdict } from './js/verdict.js?v=20261212024858';
+import { classify, probeReply, wordReply } from './js/shell.js?v=20261212024858';
+import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212024858';
+import { auditReport } from './js/audit.js?v=20261212024858';
 
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -731,7 +731,7 @@ import { auditReport } from './js/audit.js?v=20261212024739';
   let shAt = 0, shMessage = '', shTicket = '';
   const hashTicket = () => (location.hash.match(/^#drop=([a-z2-7]{26})$/i) || [])[1] || '';
   let hubLoaded = false;
-  const viaHub = (fn) => { hubLoaded = true; return import('./hub.js?v=20261212024739').then(fn); }; // the version stops browsers using a stale copy
+  const viaHub = (fn) => { hubLoaded = true; return import('./hub.js?v=20261212024858').then(fn); }; // the version stops browsers using a stale copy
   const slow = () => shPrint('my server is slow to answer. it may be waking up...', 'echo');
   const storeKeys = (k) => { try { return window[k].length; } catch { return null; } };
   const audit = () => auditReport({

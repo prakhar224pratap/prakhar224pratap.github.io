@@ -16,6 +16,7 @@ test('a quiet visit: one origin, nothing third-party, nothing stored', () => {
   assert.match(out, /third-party scripts\s+0/);
   assert.match(out, /transferred\s+19\.5 KB in 3 files, 1 from your cache/);
   assert.match(out, /cookies\s+none/);
+  assert.match(out, /local storage\s+none/);
   assert.match(out, /hub\.js loaded\s+no/);
 });
 
@@ -34,4 +35,10 @@ test('a third-party script would be counted, and blocked storage is reported as 
   assert.match(out, /third-party scripts\s+1/);
   assert.match(out, /cookies\s+2 visible here, none set by this page/);
   assert.match(out, /local storage\s+blocked/);
+});
+
+test('a key left by another page on the same origin is counted, not claimed', () => {
+  const out = auditReport({ ...quiet, localKeys: 1, sessionKeys: 2, entries: own });
+  assert.match(out, /local storage\s+1 key here, none written by this page/);
+  assert.match(out, /session storage\s+2 keys here/);
 });
