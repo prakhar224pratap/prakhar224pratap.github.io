@@ -1,5 +1,6 @@
 // The terminal that watches you. Everything here stays in this tab: no storage, no requests.
-// The one exception is the shell's wake command, which loads hub.js and asks my server one question.
+// The exceptions are the shell's wake, knock, send and check commands: they load hub.js, which
+// talks to my server, and only when you type one.
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (s) => document.querySelector(s);
@@ -708,7 +709,10 @@
   const shOut = $('#shell-out'), shIn = $('#shell-in');
   const MAIL = 'prakhar224pratap@gmail.com';
   const shHistory = [];
-  let shAt = 0, shMessage = '';
+  let shAt = 0, shMessage = '', shTicket = '';
+  const hashTicket = () => (location.hash.match(/^#drop=([a-z2-7]{26})$/i) || [])[1] || '';
+  const viaHub = (fn) => import('./hub.js').then(fn);
+  const slow = () => shPrint('it is asleep. waking it up...', 'echo');
   const shPrint = (text, cls) => {
     for (const line of String(text).split('\n')) {
       const ln = document.createElement('span');
@@ -721,7 +725,7 @@
   const dirKeys = [...document.querySelectorAll('.dir')].map((b) => b.closest('li').id.replace('dir-', ''));
   const readmeOf = (k) => { const r = document.querySelector(`#readme-${k}`); const log = [...r.querySelectorAll('.readme__log li')].map((li) => { const who = li.querySelector('.readme__who').textContent; return `- ${who}: ${li.textContent.replace(who, '').trim()}`; }); return [r.querySelector('.readme__text').textContent.trim(), ...log].join('\n'); };
   const COMMANDS = {
-    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nmail       write to me (type a message first to send it)\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       knock on my server, the one command that leaves your tab\nstop       stop watching\nclear      clear this',
+    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message in the dead drop (type it first)\ncheck      see if I replied, with your ticket\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
     whoami: () => 'Prakhar Pratap. software engineer: ERP, voice, integrations, automation, applied AI.',
     ls: () => dirKeys.map((k) => `${k}/`).join('  '),
     cat: (arg) => {
@@ -743,13 +747,24 @@
       phos.value = v; phos.dispatchEvent(new Event('change'));
       return PHOSPHOR[v];
     },
-    wake: () => import('./hub.js').then((hub) => hub.wake({ onSlow: () => shPrint('it is asleep. waking it up...', 'echo') })),
+    wake: () => viaHub((hub) => hub.wake({ onSlow: slow })),
+    knock: () => viaHub((hub) => hub.knock({ onSlow: slow })),
+    send: (arg) => {
+      const message = arg || shMessage;
+      if (!message) return 'type your message first, then send. or: send <your message>';
+      return viaHub((hub) => hub.send(message, { onSlow: slow, onTicket: (t) => { shTicket = t; shMessage = ''; } }));
+    },
+    check: (arg) => {
+      const ticket = (arg || shTicket || hashTicket()).trim();
+      if (!ticket) return 'check needs your ticket: check <ticket>';
+      return viaHub((hub) => hub.check(ticket, { onSlow: slow }));
+    },
     receipt: () => { $('#receipt').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); return 'scrolling up to your receipt.'; },
     stop: () => { setTimeout(() => { if (!plainNow()) toggle.click(); }, 400); return 'fine.'; },
     clear: () => { shOut.textContent = ''; return null; },
     sudo: () => 'nice try. this terminal answers to nobody.',
     exit: () => 'there is no exit. there is stop.',
-    hello: () => 'hello. write to me: type a message, then mail.',
+    hello: () => 'hello. write to me: type a message, then send.',
     echo: (arg) => arg || '',
     history: () => shHistory.join('\n') || 'nothing yet.',
   };
@@ -771,19 +786,20 @@
     const [name, ...rest] = raw.split(/\s+/);
     const cmd = COMMANDS[name.toLowerCase()];
     let reply;
-    const takesArgs = /^(cat|open|cd|phosphor|echo|sudo|kill)$/i.test(name);
+    const takesArgs = /^(cat|open|cd|phosphor|echo|sudo|kill|send|check)$/i.test(name);
     if (cmd && (takesArgs || rest.length < 2)) reply = cmd(rest.join(' '));
     else if (rest.length >= 2) {
       // not a command: a message. keep it for mail
       shMessage = raw;
-      reply = 'that sounds like a message, not a command. type mail and it goes to me, word for word.';
+      reply = 'that sounds like a message, not a command. type send and it lands in my dead drop, word for word. or mail, to use your mail app.';
     } else reply = `${name}: command not found. type help.`;
     if (reply && typeof reply.then === 'function') {
-      shPrint('knocking on my server...', 'echo');
+      shPrint({ send: 'sealing your message...', check: 'checking the drop...' }[name.toLowerCase()] || 'knocking on my server...', 'echo');
       reply.then(shPrint, () => shPrint('could not reach the server. nothing else on this page needs it.'));
     } else if (reply != null) shPrint(reply);
     say(`you typed "${raw.slice(0, 32)}${raw.length > 32 ? '...' : ''}"`);
   });
+  if (hashTicket()) shPrint('you came back with a ticket. type check to see if I replied.');
   // "/" anywhere jumps to the prompt, as in a real terminal
   addEventListener('keydown', (e) => {
     if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || plainNow()) return;

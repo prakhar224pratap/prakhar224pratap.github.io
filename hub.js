@@ -6,19 +6,29 @@ const BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
 
 const TIMEOUT_MS = 8000; // a sleeping server takes about a second to start; give it room
 
-async function call(path, onSlow) {
+class HubError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+
+async function call(path, onSlow = () => {}, body) {
   const ctl = new AbortController();
   const stop = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   const slow = setTimeout(onSlow, 600);
   try {
-    const res = await fetch(BASE + path, { signal: ctl.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' });
-    if (!res.ok) throw new Error(`status ${res.status}`);
-    return await res.json();
+    const opts = { signal: ctl.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' };
+    if (body) Object.assign(opts, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const res = await fetch(BASE + path, opts);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new HubError(res.status, data.error || `status ${res.status}`);
+    return data;
   } finally {
     clearTimeout(stop);
     clearTimeout(slow);
   }
 }
+
+const unreachable = 'no answer from the server. it may still be waking up, so try again.\nnothing else on this page needs it.';
+const ago = (unix) => `${span(Math.max(0, Math.round(Date.now() / 1000 - unix)))} ago`;
 
 const span = (s) => {
   if (s < 60) return `${s} s`;
@@ -42,7 +52,7 @@ export async function wake({ onSlow }) {
   try {
     d = await call('/portfolio/wake', onSlow);
   } catch {
-    return 'no answer from the server. it may still be waking up, so try wake again.\nnothing else on this page needs it.';
+    return unreachable;
   }
   const days = d.wakes_30d.map((n) => (n === 0 ? '.' : n === 1 ? ':' : '|')).join('');
   const total = d.wakes_30d.reduce((a, n) => a + n, 0);
@@ -56,4 +66,62 @@ export async function wake({ onSlow }) {
     'what it kept from this request: nothing.',
     'the catch: alwaysdata, its host, logs every request (your IP address, browser and the path). my code cannot switch that off.',
   ].join('\n');
+}
+
+// What reached the server before any script ran, handed back and not kept.
+export async function knock({ onSlow }) {
+  let d;
+  try {
+    d = await call('/portfolio/wake', onSlow);
+  } catch {
+    return unreachable;
+  }
+  const q = d.your_request;
+  const platform = q.client_hints['sec-ch-ua-platform'];
+  return [
+    'this reached my server before any of my code ran:',
+    `  ip address  ${q.ip}`,
+    `  browser     ${q.user_agent || 'not sent'}`,
+    `  languages   ${q.accept_language || 'not sent'}`,
+    ...(platform ? [`  platform    ${platform.replaceAll('"', '')}`] : []),
+    `  privacy     ${q.privacy_signal ? 'you asked not to be tracked. noted.' : 'no do-not-track signal'}`,
+    `  headers     ${q.header_names.length}: ${q.header_names.join(' ')}`,
+    'my code kept none of it. alwaysdata, the host, keeps your ip address and browser in its access log.',
+  ].join('\n');
+}
+
+// The dead drop: the message waits on my server until I read it once, then it is deleted.
+export async function send(message, { onSlow, onTicket }) {
+  try {
+    const { token, wait_ms: wait } = await call('/portfolio/token', onSlow);
+    await new Promise((r) => setTimeout(r, wait + 150));
+    const { ticket } = await call('/portfolio/drop', () => {}, { message, token, website: '' });
+    onTicket(ticket);
+    const link = `${location.origin}${location.pathname}#drop=${ticket}`;
+    return [
+      'sent. it waits on my server, unread, until I open it. ten minutes after I read it, it is deleted\n(my host\'s own nightly backups may hold a copy for up to 3 days).',
+      `your ticket: ${ticket}`,
+      'to read my reply, come back with this link. nothing on this page keeps it for you:',
+      link,
+      'or type: check',
+    ].join('\n');
+  } catch (e) {
+    if (e instanceof HubError) return `not sent: ${e.message}.`;
+    return unreachable;
+  }
+}
+
+export async function check(ticket, { onSlow }) {
+  let st;
+  try {
+    ({ status: st } = await call('/portfolio/drop/check', onSlow, { ticket }));
+  } catch (e) {
+    if (e instanceof HubError && e.status === 404) return 'no message with that ticket. unread messages expire after 14 days.';
+    if (e instanceof HubError) return `${e.message}.`;
+    return unreachable;
+  }
+  if (st.state === 'unread') return 'not read yet. it is still waiting for me.';
+  if (st.state === 'read') return `I read it ${ago(st.read_at)}. your message is deleted from my server ten minutes after I read it. no reply yet, so check again later.`;
+  if (st.reply) return `my reply, from ${ago(st.replied_at)}:\n\n${st.reply}\n\nit is deleted from my server ten minutes after you first saw it. copy it if you want to keep it.`;
+  return `you collected my reply ${ago(st.collected_at)}. it is deleted. nothing of this conversation is left on my server.`;
 }
