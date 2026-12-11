@@ -711,8 +711,8 @@
   const shHistory = [];
   let shAt = 0, shMessage = '', shTicket = '';
   const hashTicket = () => (location.hash.match(/^#drop=([a-z2-7]{26})$/i) || [])[1] || '';
-  const viaHub = (fn) => import('./hub.js').then(fn);
-  const slow = () => shPrint('it is asleep. waking it up...', 'echo');
+  const viaHub = (fn) => import('./hub.js?v=20261212a').then(fn); // the version stops browsers using a stale copy
+  const slow = () => shPrint('my server is slow to answer. it may be waking up...', 'echo');
   const shPrint = (text, cls) => {
     for (const line of String(text).split('\n')) {
       const ln = document.createElement('span');
@@ -789,12 +789,12 @@
     const takesArgs = /^(cat|open|cd|phosphor|echo|sudo|kill|send|check)$/i.test(name);
     let pending = name.toLowerCase();
     if (cmd && (takesArgs || rest.length === 0)) reply = cmd(rest.join(' '));
-    else if (rest.length >= 1) {
+    else {
       // not a command: a message. it goes straight to my dead drop (mail stays as the other way)
       shMessage = raw;
       pending = 'send';
       reply = COMMANDS.send(raw);
-    } else reply = `${name}: not a command. type a few words to send me a message, or help.`;
+    }
     if (reply && typeof reply.then === 'function') {
       shPrint({ send: 'sending your message to me...', check: 'checking the drop...' }[pending] || 'knocking on my server...', 'echo');
       reply.then(shPrint, () => shPrint('could not reach the server. nothing else on this page needs it.'));

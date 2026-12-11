@@ -13,7 +13,7 @@ class HubError extends Error {
 async function call(path, onSlow = () => {}, body) {
   const ctl = new AbortController();
   const stop = setTimeout(() => ctl.abort(), TIMEOUT_MS);
-  const slow = setTimeout(onSlow, 600);
+  const slow = setTimeout(onSlow, 1500); // only when it is really slow, as when the server wakes up
   try {
     const opts = { signal: ctl.signal, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' };
     if (body) Object.assign(opts, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
