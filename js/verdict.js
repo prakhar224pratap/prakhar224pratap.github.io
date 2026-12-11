@@ -1,5 +1,5 @@
 // The closing line: what the page says about your visit as you reach the contact section.
-import { dur, times } from './format.js?v=20261212024858';
+import { dur, times } from './format.js?v=20261212030319';
 
 // The six facts every visit gives away (zone, window, pixel ratio, hand, language, arrival)
 // plus the time spent here.

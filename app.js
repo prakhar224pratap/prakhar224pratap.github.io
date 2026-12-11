@@ -3,11 +3,11 @@
 // talks to my server, and only when you type one.
 // The pure parts (formatting, the closing verdict, reading the shell, ?focus=) live in js/ and
 // are tested with `node --test`.
-import { clock, secs, dur } from './js/format.js?v=20261212024858';
-import { countFacts, verdict } from './js/verdict.js?v=20261212024858';
-import { classify, probeReply, wordReply } from './js/shell.js?v=20261212024858';
-import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212024858';
-import { auditReport } from './js/audit.js?v=20261212024858';
+import { clock, secs, dur } from './js/format.js?v=20261212030319';
+import { countFacts, verdict } from './js/verdict.js?v=20261212030319';
+import { classify, probeReply, wordReply } from './js/shell.js?v=20261212030319';
+import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212030319';
+import { auditReport } from './js/audit.js?v=20261212030319';
 
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -731,7 +731,7 @@ import { auditReport } from './js/audit.js?v=20261212024858';
   let shAt = 0, shMessage = '', shTicket = '';
   const hashTicket = () => (location.hash.match(/^#drop=([a-z2-7]{26})$/i) || [])[1] || '';
   let hubLoaded = false;
-  const viaHub = (fn) => { hubLoaded = true; return import('./hub.js?v=20261212024858').then(fn); }; // the version stops browsers using a stale copy
+  const viaHub = (fn) => { hubLoaded = true; return import('./hub.js?v=20261212030319').then(fn); }; // the version stops browsers using a stale copy
   const slow = () => shPrint('my server is slow to answer. it may be waking up...', 'echo');
   const storeKeys = (k) => { try { return window[k].length; } catch { return null; } };
   const audit = () => auditReport({
@@ -747,7 +747,7 @@ import { auditReport } from './js/audit.js?v=20261212024858';
   const shPrint = (text, cls) => {
     for (const line of String(text).split('\n')) {
       const ln = document.createElement('span');
-      ln.textContent = `${line}\n`;
+      ln.textContent = line || ' '; // a block per line; a space keeps an empty line's height
       if (cls) ln.className = cls;
       shOut.append(ln);
     }
@@ -756,7 +756,7 @@ import { auditReport } from './js/audit.js?v=20261212024858';
   const dirKeys = [...document.querySelectorAll('.dir')].map((b) => b.closest('li').id.replace('dir-', ''));
   const readmeOf = (k) => { const r = document.querySelector(`#readme-${k}`); const log = [...r.querySelectorAll('.readme__log li')].map((li) => { const who = li.querySelector('.readme__who').textContent; return `- ${who}: ${li.textContent.replace(who, '').trim()}`; }); return [r.querySelector('.readme__text').textContent.trim(), ...log].join('\n'); };
   const COMMANDS = {
-    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or just type a sentence)\ncheck      see if I replied, with your ticket\nwatch      follow your message live until I answer\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\naudit      check what this page sent and stored\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
+    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or just type a sentence)\ncheck      see if I replied\nwatch      follow your message until I answer (watch off to stop)\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\naudit      check what this page sent and stored\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
     whoami: () => 'Prakhar Pratap. software engineer: ERP, voice, integrations, automation, applied AI.',
     ls: () => dirKeys.map((k) => `${k}/`).join('  '),
     cd: (arg) => (arg && !/^(~|\.\.?|\/)\/?$/.test(arg) ? COMMANDS.cat(arg) : 'there is only ~/work here. try ls'),
@@ -784,18 +784,24 @@ import { auditReport } from './js/audit.js?v=20261212024858';
     send: (arg) => {
       const message = arg || shMessage;
       if (!message) return 'type a sentence and press Send, or: send <your message>. it comes straight to me.';
-      return viaHub((hub) => hub.send(message, { onSlow: slow, onTicket: (t, info) => { shTicket = t; shMessage = ''; justSent = info; } }));
+      sendMessage(message);
+      return null;
     },
     watch: (arg) => {
       if (/^(off|stop)$/i.test(arg)) { if (!following) return 'not watching anything.'; following.stop(); return null; }
       const ticket = (arg || shTicket || hashTicket()).trim();
       if (!ticket) return 'watch follows a message you sent. type a sentence and press Send first.';
-      return startWatch(ticket, null);
+      if (following) return 'already watching for my reply.';
+      follow(ticket, shStatus('watching for my reply.'), '');
+      return null;
     },
     check: (arg) => {
       const ticket = (arg || shTicket || hashTicket()).trim();
       if (!ticket) return 'check needs your ticket: check <ticket>';
-      return viaHub((hub) => hub.check(ticket, { onSlow: slow }));
+      return viaHub((hub) => hub.check(ticket, { onSlow: slow })).then((r) => {
+        if (r.reply) { shRow('prakhar', r.reply); shStatus(REPLY_NOTE); keep.hidden = true; return null; }
+        return r.note;
+      });
     },
     audit: () => audit(),
     receipt: () => { $('#receipt').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); return 'scrolling up to your receipt.'; },
@@ -810,33 +816,73 @@ import { auditReport } from './js/audit.js?v=20261212024858';
   Object.assign(COMMANDS, { hi: COMMANDS.hello, hey: COMMANDS.hello, open: COMMANDS.cat, quit: COMMANDS.exit, kill: COMMANDS.stop, email: COMMANDS.mail, contact: COMMANDS.mail });
   const commandNames = new Set(Object.keys(COMMANDS));
 
-  /* ---------- now you watch me: after a send, follow the message live, if you want to ---------- */
-  const watchBtn = $('#watch-btn');
-  let justSent = null, sentInfo = null, offerOpen = false, following = null;
-  function offerWatch(info) {
-    sentInfo = info;
-    offerOpen = true;
-    shPrint('want to see when I open it? press Watch, or type y. only while this tab stays open.');
-    watchBtn.hidden = false;
+  /* ---------- the conversation: your message, one status line that updates, my reply ---------- */
+  const REPLY_NOTE = 'deleted from my server ten minutes after you first see it. copy it if you want to keep it.';
+  const keep = $('#shell-keep');
+  let following = null;
+  const hhmm = () => clock().slice(0, 5);
+  function shRow(who, text) {
+    const row = document.createElement('span');
+    row.className = `msg msg--${who}`;
+    const name = document.createElement('span');
+    name.className = 'msg__who';
+    name.textContent = who;
+    const body = document.createElement('span');
+    body.className = 'msg__text';
+    body.textContent = text;
+    row.append(name, body);
+    shOut.append(row);
+    while (shOut.children.length > 18) shOut.firstElementChild.remove();
   }
-  function startWatch(ticket, info) {
-    offerOpen = false;
-    watchBtn.hidden = true;
-    if (following) return 'already watching. it stops on its own after ten minutes, or type: watch off';
-    const lines = ['all visit I watched you. now you watch me.'];
-    if (info) {
-      lines.push(Number.isInteger(info.chars) ? `00:00  stored in my dead drop: ${info.chars} characters.` : '00:00  stored in my dead drop.');
-      if (info.notified) lines.push('00:00  my phone buzzed. it got the length, not your words.');
-    }
-    lines.push('watching for up to ten minutes. it pauses while you are on another tab.');
-    shPrint(lines.join('\n'));
-    say('you are watching me now', { banner: false });
-    following = { stop: () => {} }; // taken at once, so a second Watch does not start another
-    viaHub((hub) => { following = hub.watch(ticket, { print: shPrint, done: () => { following = null; } }); })
-      .catch(() => { following = null; shPrint('could not reach the server. your link still works.'); });
-    return null;
+  // one muted line under the last message; later news replaces it instead of piling up
+  function shStatus(text) {
+    const line = document.createElement('span');
+    line.className = 'msg__status';
+    line.textContent = text;
+    shOut.append(line);
+    return (next) => { line.textContent = next; };
   }
-  watchBtn.addEventListener('click', () => { startWatch(shTicket, sentInfo); shIn.focus({ preventScroll: true }); });
+  function follow(ticket, status, sent) {
+    following = { stop: () => {} }; // taken at once, so a second watch does not start another
+    viaHub((hub) => {
+      following = hub.watch(ticket, {
+        onRead: () => status(`${sent}read ${hhmm()}. writing back...`),
+        onReply: (text) => { shRow('prakhar', text); status = shStatus(REPLY_NOTE); keep.hidden = true; say('I wrote back.'); },
+        onEnd: (why) => {
+          following = null;
+          const end = {
+            unread: `${sent}not read yet. I stopped watching; come back with your link.`,
+            read: `${sent}read, not answered yet. come back with your link later.`,
+            collected: 'you already read my reply somewhere else.',
+            slow: 'my server asks me to slow down. type check in a while.',
+            gone: 'this message is no longer on my server.',
+            stopped: 'stopped watching. your link still works.',
+          }[why];
+          if (end) status(end);
+        },
+      });
+    }).catch(() => { following = null; status('could not reach my server. your link still works.'); });
+  }
+  function sendMessage(text) {
+    if (following) following.stop('');
+    shRow('you', text);
+    const status = shStatus('sending...');
+    viaHub((hub) => hub.send(text, { onSlow: () => status('my server is waking up...') })).then((r) => {
+      if (r.error) { status(r.error); return; }
+      shTicket = r.ticket; shMessage = '';
+      history.replaceState(null, '', `#drop=${r.ticket}`); // the address bar is now the way back to my reply
+      keep.hidden = false;
+      const sent = `sent ${hhmm()}. ${r.notified ? 'my phone buzzed. ' : ''}`;
+      status(`${sent}not read yet.`);
+      say('now you watch me.');
+      follow(r.ticket, status, sent);
+    }, () => status('not sent: could not reach my server. try again in a moment.'));
+  }
+  $('#keep-copy').addEventListener('click', async (e) => {
+    const link = `${location.origin}${location.pathname}#drop=${shTicket || hashTicket()}`;
+    try { await navigator.clipboard.writeText(link); e.currentTarget.textContent = 'Copied'; }
+    catch { e.currentTarget.textContent = 'It is in your address bar'; }
+  });
   shIn.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       if (!shHistory.length) return;
@@ -852,14 +898,8 @@ import { auditReport } from './js/audit.js?v=20261212024858';
     shIn.value = '';
     if (!raw) return;
     shHistory.push(raw); shAt = shHistory.length;
-    shPrint(`$ ${raw}`, 'echo');
-    // the question after a send: y starts watching, n lets it go, anything else carries on as usual
-    if (offerOpen) {
-      offerOpen = false;
-      if (/^(y|yes)$/i.test(raw)) { const line = startWatch(shTicket, sentInfo); if (line) shPrint(line); return; }
-      if (/^(n|no)$/i.test(raw)) { shPrint('fine. your link still works whenever you come back.'); watchBtn.hidden = true; return; }
-    }
     const said = classify(raw, commandNames);
+    if (said.kind !== 'message') shPrint(`$ ${raw}`, 'echo');
     let reply, pending = said.name;
     if (said.kind === 'command') reply = COMMANDS[said.name](said.arg);
     else if (said.kind === 'probe') reply = probeReply(said); // what a developer types into any terminal: answered, never sent
@@ -867,17 +907,15 @@ import { auditReport } from './js/audit.js?v=20261212024858';
     else {
       // a sentence: it goes straight to my dead drop (mail stays as the other way)
       shMessage = raw;
-      pending = 'send';
       reply = COMMANDS.send(raw);
     }
     if (reply && typeof reply.then === 'function') {
-      shPrint({ send: 'sending your message to me...', check: 'checking the drop...' }[pending] || 'knocking on my server...', 'echo');
-      reply.then((text) => { shPrint(text); if (justSent) offerWatch(justSent); justSent = null; },
-        () => shPrint('could not reach the server. nothing else on this page needs it.'));
+      shPrint(pending === 'check' ? 'checking for my reply...' : 'knocking on my server...', 'echo');
+      reply.then((text) => { if (text) shPrint(text); }, () => shPrint('could not reach the server. nothing else on this page needs it.'));
     } else if (reply != null) shPrint(reply);
     say(`you typed "${raw.slice(0, 32)}${raw.length > 32 ? '...' : ''}"`);
   });
-  if (hashTicket()) shPrint('you came back with a ticket. type check to see if I replied, or watch to follow it live.');
+  if (hashTicket()) { shPrint('welcome back. type check for my reply.'); keep.hidden = false; }
   /* ---------- the audit button under the diff: the same report the shell prints ---------- */
   const auditRow = $('#audit-row'), auditOut = $('#audit-out');
   auditRow.hidden = false;

@@ -21,12 +21,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Prakhar Pratap","url":"https://prakhar224pratap.github.io/","jobTitle":"Software engineer","email":"mailto:prakhar224pratap@gmail.com","sameAs":["https://github.com/prakhar224pratap","https://www.linkedin.com/in/prakhar224pratap"],"knowsAbout":["Odoo","ERP development","Odoo manufacturing","VoIP integration","Answering machine detection","Third-party integration","Google Drive integration","Small language models","Natural language data visualisation","Python"]}</script>
 <link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261212024858">
-<link rel="modulepreload" href="js/format.js?v=20261212024858">
-<link rel="modulepreload" href="js/verdict.js?v=20261212024858">
-<link rel="modulepreload" href="js/shell.js?v=20261212024858">
-<link rel="modulepreload" href="js/focus.js?v=20261212024858">
-<link rel="modulepreload" href="js/audit.js?v=20261212024858">
+<link rel="stylesheet" href="style.css?v=20261212030319">
+<link rel="modulepreload" href="js/format.js?v=20261212030319">
+<link rel="modulepreload" href="js/verdict.js?v=20261212030319">
+<link rel="modulepreload" href="js/shell.js?v=20261212030319">
+<link rel="modulepreload" href="js/focus.js?v=20261212030319">
+<link rel="modulepreload" href="js/audit.js?v=20261212030319">
 <script>(() => { const r = document.documentElement, q = new URLSearchParams(location.search); r.classList.add('js'); if (q.has('plain')) r.classList.add('plain'); const p = q.get('phosphor'); if (['green', 'amber', 'white'].includes(p)) r.dataset.phosphor = p; })();</script>
 </head>
 <body>
@@ -222,12 +222,13 @@
         <div class="shell" id="shell" role="group" aria-labelledby="shell-h">
           <h3 class="shell__title" id="shell-h">Write to me here</h3>
           <p class="shell__hint">Type a sentence and press Send. It reaches me straight away. Type <span class="shell__help">help</span> for everything else.</p>
-          <pre class="shell__out" id="shell-out" role="log" aria-live="polite" aria-label="Terminal replies"></pre>
-          <button class="btn btn--quiet shell__watch" id="watch-btn" type="button" hidden>Watch for my reply</button>
+          <div class="shell__out" id="shell-out" role="log" aria-live="polite" aria-label="Our conversation"></div>
+          <p class="shell__keep" id="shell-keep" hidden>To read my reply later, keep this page's address: it holds your ticket. <button class="shell__copy" id="keep-copy" type="button">Copy link</button></p>
           <form class="shell__form" id="shell-form">
             <label class="shell__in"><span class="prompt" aria-hidden="true">$</span><input id="shell-in" type="text" autocomplete="off" autocapitalize="sentences" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="hi Prakhar, I'd like to talk about..." aria-label="Your message to Prakhar, or a command such as help"></label>
             <button class="btn shell__send" type="submit">Send</button>
           </form>
+          <p class="shell__fine">Deleted from my server ten minutes after I read it, or a day if I keep it to reply. My host's backups may hold a copy for up to 3 days.</p>
         </div>
       </div>
     </div>
@@ -242,6 +243,6 @@
 
 <div class="interrupt" id="interrupt" aria-hidden="true"><p class="interrupt__line" id="interrupt-line"></p></div>
 
-<script type="module" src="app.js?v=20261212024858"></script>
+<script type="module" src="app.js?v=20261212030319"></script>
 </body>
 </html>

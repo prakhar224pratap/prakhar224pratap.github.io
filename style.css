@@ -239,7 +239,20 @@ html:not(.js) .shell, html.plain .shell { display: none; }
 .shell__title { margin: 0; font-size: var(--text-title); color: var(--color-accent); text-shadow: 0 0 0.45em var(--phosphor); }
 .shell__out { margin: 0; font: inherit; font-size: var(--text-sm); line-height: 1.6; color: var(--color-ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
 .shell__out:empty { display: none; }
+.shell__out > * { display: block; }
 .shell__out .echo { color: var(--color-muted); }
+/* the conversation: who on the left, what they said on the right */
+.shell__out { --who-w: 5.5rem; }
+.shell__out .msg { display: grid; grid-template-columns: var(--who-w) minmax(0, 1fr); gap: var(--space-sm); margin-top: var(--space-sm); }
+.msg__who { color: var(--color-muted); }
+.msg--you .msg__text { color: var(--color-ink); }
+.msg--prakhar .msg__who, .msg--prakhar .msg__text { color: var(--color-accent); }
+.shell__out .msg__status { padding-left: calc(var(--who-w) + var(--space-sm)); color: var(--color-muted); font-size: var(--text-xs); }
+.shell__keep, .shell__fine { margin: 0; color: var(--color-muted); font-size: var(--text-xs); }
+.shell__keep[hidden] { display: none; }
+.shell__copy { margin-left: var(--space-2xs); padding: 0; border: 0; background: none; color: var(--color-accent); font: inherit; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.shell__copy:hover { text-decoration-thickness: 2px; }
+.shell__copy:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .shell__form { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xs); }
 .shell__in { flex: 1 1 18ch; display: flex; align-items: center; gap: var(--space-xs); min-height: 48px; padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-rule-2); background: var(--color-paper-2); color: var(--color-accent); cursor: text; }
 .shell__in:focus-within { border-color: var(--color-accent); }
@@ -248,7 +261,6 @@ html:not(.js) .shell, html.plain .shell { display: none; }
 .shell__in input:focus-visible { outline: none; }
 .shell__in:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .shell__hint { margin: 0; color: var(--color-ink-2); font-size: var(--text-sm); }
-.shell__watch { justify-self: start; }
 .shell__help { color: var(--color-accent); }
 /* wide screens: the address keeps the full width; under it, the links on the left and the shell as its own pane on the right */
 @media (min-width: 60rem) {
