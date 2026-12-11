@@ -32,3 +32,9 @@ test('one word is not a message, a sentence is', () => {
   assert.equal(kind('who are you'), 'message');
   assert.equal(kind('make me a site'), 'message');
 });
+
+test('watch takes a ticket or off', () => {
+  const withWatch = new Set([...commands, 'watch']);
+  assert.deepEqual(classify('watch off', withWatch), { kind: 'command', name: 'watch', arg: 'off' });
+  assert.deepEqual(classify('watch', withWatch), { kind: 'command', name: 'watch', arg: '' });
+});

@@ -5,7 +5,7 @@
 export const UNIX = /^(pwd|ls|ll|la|cd|cat|rm|mv|cp|mkdir|rmdir|chmod|chown|sudo|su|uname|whoami|ps|htop|killall|df|du|uptime|ping|curl|wget|ssh|scp|git|npm|npx|node|python|python3|pip|vi|vim|nano|emacs|grep|whereis|ifconfig|ip|netstat|apt|apt-get|brew|yum|dnf|docker|kubectl|systemctl|shutdown|reboot|cd\.\.)$/i;
 
 // Commands that read the rest of the line; any other command must stand alone.
-const TAKES_ARGS = /^(cat|open|cd|ls|phosphor|echo|sudo|kill|send|check)$/i;
+const TAKES_ARGS = /^(cat|open|cd|ls|phosphor|echo|sudo|kill|send|check|watch)$/i;
 
 // classify says what a line is. commands is the set of command names the shell knows.
 export function classify(raw, commands) {

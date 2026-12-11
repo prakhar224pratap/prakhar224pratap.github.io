@@ -3,10 +3,10 @@
 // talks to my server, and only when you type one.
 // The pure parts (formatting, the closing verdict, reading the shell, ?focus=) live in js/ and
 // are tested with `node --test`.
-import { clock, secs, dur } from './js/format.js?v=20261212023431';
-import { countFacts, verdict } from './js/verdict.js?v=20261212023431';
-import { classify, probeReply, wordReply } from './js/shell.js?v=20261212023431';
-import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212023431';
+import { clock, secs, dur } from './js/format.js?v=20261212024123';
+import { countFacts, verdict } from './js/verdict.js?v=20261212024123';
+import { classify, probeReply, wordReply } from './js/shell.js?v=20261212024123';
+import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212024123';
 
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -728,7 +728,7 @@ import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212023431';
   const shHistory = [];
   let shAt = 0, shMessage = '', shTicket = '';
   const hashTicket = () => (location.hash.match(/^#drop=([a-z2-7]{26})$/i) || [])[1] || '';
-  const viaHub = (fn) => import('./hub.js?v=20261212023431').then(fn); // the version stops browsers using a stale copy
+  const viaHub = (fn) => import('./hub.js?v=20261212024123').then(fn); // the version stops browsers using a stale copy
   const slow = () => shPrint('my server is slow to answer. it may be waking up...', 'echo');
   const shPrint = (text, cls) => {
     for (const line of String(text).split('\n')) {
@@ -742,7 +742,7 @@ import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212023431';
   const dirKeys = [...document.querySelectorAll('.dir')].map((b) => b.closest('li').id.replace('dir-', ''));
   const readmeOf = (k) => { const r = document.querySelector(`#readme-${k}`); const log = [...r.querySelectorAll('.readme__log li')].map((li) => { const who = li.querySelector('.readme__who').textContent; return `- ${who}: ${li.textContent.replace(who, '').trim()}`; }); return [r.querySelector('.readme__text').textContent.trim(), ...log].join('\n'); };
   const COMMANDS = {
-    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or just type a sentence)\ncheck      see if I replied, with your ticket\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
+    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or just type a sentence)\ncheck      see if I replied, with your ticket\nwatch      follow your message live until I answer\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
     whoami: () => 'Prakhar Pratap. software engineer: ERP, voice, integrations, automation, applied AI.',
     ls: () => dirKeys.map((k) => `${k}/`).join('  '),
     cd: (arg) => (arg && !/^(~|\.\.?|\/)\/?$/.test(arg) ? COMMANDS.cat(arg) : 'there is only ~/work here. try ls'),
@@ -770,7 +770,13 @@ import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212023431';
     send: (arg) => {
       const message = arg || shMessage;
       if (!message) return 'type a sentence and press Send, or: send <your message>. it comes straight to me.';
-      return viaHub((hub) => hub.send(message, { onSlow: slow, onTicket: (t) => { shTicket = t; shMessage = ''; } }));
+      return viaHub((hub) => hub.send(message, { onSlow: slow, onTicket: (t, info) => { shTicket = t; shMessage = ''; justSent = info; } }));
+    },
+    watch: (arg) => {
+      if (/^(off|stop)$/i.test(arg)) { if (!following) return 'not watching anything.'; following.stop(); return null; }
+      const ticket = (arg || shTicket || hashTicket()).trim();
+      if (!ticket) return 'watch follows a message you sent. type a sentence and press Send first.';
+      return startWatch(ticket, null);
     },
     check: (arg) => {
       const ticket = (arg || shTicket || hashTicket()).trim();
@@ -788,6 +794,34 @@ import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212023431';
   };
   Object.assign(COMMANDS, { hi: COMMANDS.hello, hey: COMMANDS.hello, open: COMMANDS.cat, quit: COMMANDS.exit, kill: COMMANDS.stop, email: COMMANDS.mail, contact: COMMANDS.mail });
   const commandNames = new Set(Object.keys(COMMANDS));
+
+  /* ---------- now you watch me: after a send, follow the message live, if you want to ---------- */
+  const watchBtn = $('#watch-btn');
+  let justSent = null, sentInfo = null, offerOpen = false, following = null;
+  function offerWatch(info) {
+    sentInfo = info;
+    offerOpen = true;
+    shPrint('want to see when I open it? press Watch, or type y. only while this tab stays open.');
+    watchBtn.hidden = false;
+  }
+  function startWatch(ticket, info) {
+    offerOpen = false;
+    watchBtn.hidden = true;
+    if (following) return 'already watching. it stops on its own after ten minutes, or type: watch off';
+    const lines = ['all visit I watched you. now you watch me.'];
+    if (info) {
+      lines.push(Number.isInteger(info.chars) ? `00:00  stored in my dead drop: ${info.chars} characters.` : '00:00  stored in my dead drop.');
+      if (info.notified) lines.push('00:00  my phone buzzed. it got the length, not your words.');
+    }
+    lines.push('watching for up to ten minutes. it pauses while you are on another tab.');
+    shPrint(lines.join('\n'));
+    say('you are watching me now', { banner: false });
+    following = { stop: () => {} }; // taken at once, so a second Watch does not start another
+    viaHub((hub) => { following = hub.watch(ticket, { print: shPrint, done: () => { following = null; } }); })
+      .catch(() => { following = null; shPrint('could not reach the server. your link still works.'); });
+    return null;
+  }
+  watchBtn.addEventListener('click', () => { startWatch(shTicket, sentInfo); shIn.focus({ preventScroll: true }); });
   shIn.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       if (!shHistory.length) return;
@@ -804,6 +838,12 @@ import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212023431';
     if (!raw) return;
     shHistory.push(raw); shAt = shHistory.length;
     shPrint(`$ ${raw}`, 'echo');
+    // the question after a send: y starts watching, n lets it go, anything else carries on as usual
+    if (offerOpen) {
+      offerOpen = false;
+      if (/^(y|yes)$/i.test(raw)) { const line = startWatch(shTicket, sentInfo); if (line) shPrint(line); return; }
+      if (/^(n|no)$/i.test(raw)) { shPrint('fine. your link still works whenever you come back.'); watchBtn.hidden = true; return; }
+    }
     const said = classify(raw, commandNames);
     let reply, pending = said.name;
     if (said.kind === 'command') reply = COMMANDS[said.name](said.arg);
@@ -817,11 +857,12 @@ import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212023431';
     }
     if (reply && typeof reply.then === 'function') {
       shPrint({ send: 'sending your message to me...', check: 'checking the drop...' }[pending] || 'knocking on my server...', 'echo');
-      reply.then(shPrint, () => shPrint('could not reach the server. nothing else on this page needs it.'));
+      reply.then((text) => { shPrint(text); if (justSent) offerWatch(justSent); justSent = null; },
+        () => shPrint('could not reach the server. nothing else on this page needs it.'));
     } else if (reply != null) shPrint(reply);
     say(`you typed "${raw.slice(0, 32)}${raw.length > 32 ? '...' : ''}"`);
   });
-  if (hashTicket()) shPrint('you came back with a ticket. type check to see if I replied.');
+  if (hashTicket()) shPrint('you came back with a ticket. type check to see if I replied, or watch to follow it live.');
   // "/" anywhere jumps to the prompt, as in a real terminal
   addEventListener('keydown', (e) => {
     if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey || plainNow()) return;

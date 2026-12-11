@@ -243,6 +243,7 @@ html:not(.js) .shell, html.plain .shell { display: none; }
 .shell__in input:focus-visible { outline: none; }
 .shell__in:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .shell__hint { margin: 0; color: var(--color-ink-2); font-size: var(--text-sm); }
+.shell__watch { justify-self: start; }
 .shell__help { color: var(--color-accent); }
 /* wide screens: the address keeps the full width; under it, the links on the left and the shell as its own pane on the right */
 @media (min-width: 60rem) {

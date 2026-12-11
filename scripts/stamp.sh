@@ -4,6 +4,7 @@
 #   scripts/stamp.sh          tests, then stamps a version from the clock
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
+for f in app.js hub.js js/*.js; do node --check "$f"; done
 node --test test/ >/dev/null || { node --test test/; exit 1; }
 v=$(date +%Y%m%d%H%M%S)
 files=(index.html app.js hub.js js/*.js)

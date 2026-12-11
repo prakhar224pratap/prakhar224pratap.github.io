@@ -95,8 +95,8 @@ export async function send(message, { onSlow, onTicket }) {
   try {
     const { token, wait_ms: wait } = await call('/portfolio/token', onSlow);
     await new Promise((r) => setTimeout(r, wait + 150));
-    const { ticket } = await call('/portfolio/drop', () => {}, { message, token, website: '' });
-    onTicket(ticket);
+    const { ticket, chars, notified } = await call('/portfolio/drop', () => {}, { message, token, website: '' });
+    onTicket(ticket, { chars, notified });
     const link = `${location.origin}${location.pathname}#drop=${ticket}`;
     return [
       'sent. it waits on my server, unread, until I open it. ten minutes after I read it, it is deleted\n(a day, if I keep it to reply. my host\'s own nightly backups may hold a copy for up to 3 days).',
@@ -124,4 +124,66 @@ export async function check(ticket, { onSlow }) {
   if (st.state === 'read') return `I read it ${ago(st.read_at)}. your message is deleted from my server ten minutes after I read it, or a day if I kept it to reply. no reply yet, so check again later.`;
   if (st.reply) return `my reply, from ${ago(st.replied_at)}:\n\n${st.reply}\n\nit is deleted from my server ten minutes after you first saw it. copy it if you want to keep it.`;
   return `you collected my reply ${ago(st.collected_at)}. it is deleted. nothing of this conversation is left on my server.`;
+}
+
+// Now you watch me. After a send, and only if the visitor asks, the pane follows the message
+// until I open it and answer, while this tab stays open. It asks the same check endpoint a
+// returning visitor uses, gently: every 15 s for the first minute, every 30 s until four
+// minutes, then once a minute, for ten minutes at most (16 checks; the limit is 30 an hour).
+// It pauses while the tab is hidden and nothing about it is stored anywhere.
+const WATCH_FOR = 10 * 60 * 1000;
+const gap = (t) => (t < 60000 ? 15000 : t < 240000 ? 30000 : 60000);
+
+export function watch(ticket, { print, done = () => {} }) {
+  const started = Date.now();
+  const at = () => {
+    const s = Math.floor((Date.now() - started) / 1000);
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  };
+  let last = 'unread', timer = 0, stopped = false, looking = false;
+
+  const stop = (line) => {
+    if (stopped) return;
+    stopped = true;
+    clearTimeout(timer);
+    document.removeEventListener('visibilitychange', onShow);
+    if (line) print(line);
+    done();
+  };
+
+  async function look() {
+    timer = 0;
+    if (stopped || document.hidden) return; // a hidden tab waits; coming back looks at once
+    let st;
+    looking = true;
+    try {
+      ({ status: st } = await call('/portfolio/drop/check', () => {}, { ticket }));
+    } catch (e) {
+      looking = false;
+      if (e instanceof HubError && e.status === 429) return stop(`${at()}  my server asks me to slow down. type check in a while.`);
+      if (e instanceof HubError && e.status === 404) return stop(`${at()}  the drop no longer has this message.`);
+      // a dropped connection: try again on the next round
+    }
+    looking = false;
+    if (stopped) return;
+    if (st && st.state !== last) {
+      last = st.state;
+      if (st.state === 'read') print(`${at()}  I opened it. reading it now. writing back takes longer than reading.`);
+      if (st.reply) {
+        print(`${at()}  my reply:\n\n${st.reply}\n\nit is deleted from my server ten minutes after you first see it. copy it if you want to keep it.`);
+        return stop(`${at()}  done. nothing of this conversation stays on my server for long.`);
+      }
+      if (st.state === 'collected') return stop(`${at()}  you already collected my reply somewhere else.`);
+    }
+    if (Date.now() - started >= WATCH_FOR) {
+      return stop(last === 'unread'
+        ? `${at()}  I have not opened it yet. it waits for me. come back with your link, or type check later.`
+        : `${at()}  I read it but have not answered yet. come back with your link later.`);
+    }
+    timer = setTimeout(look, gap(Date.now() - started));
+  }
+  const onShow = () => { if (!document.hidden && !timer && !stopped && !looking) look(); };
+  document.addEventListener('visibilitychange', onShow);
+  timer = setTimeout(look, 3000);
+  return { stop: () => stop(`${at()}  stopped watching. your link still works.`) };
 }
