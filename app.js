@@ -746,7 +746,7 @@
   // the first words people try in a terminal; with these, a line is a probe, not a message
   const UNIX = /^(pwd|ls|ll|la|cd|cat|rm|mv|cp|mkdir|rmdir|chmod|chown|sudo|su|uname|whoami|ps|htop|killall|df|du|uptime|ping|curl|wget|ssh|scp|git|npm|npx|node|python|python3|pip|vi|vim|nano|emacs|grep|whereis|ifconfig|ip|netstat|apt|apt-get|brew|yum|dnf|docker|kubectl|systemctl|shutdown|reboot|cd\.\.)$/i;
   const COMMANDS = {
-    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or type a sentence and press Enter)\ncheck      see if I replied, with your ticket\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
+    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or just type a sentence)\ncheck      see if I replied, with your ticket\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
     whoami: () => 'Prakhar Pratap. software engineer: ERP, voice, integrations, automation, applied AI.',
     ls: () => dirKeys.map((k) => `${k}/`).join('  '),
     cd: (arg) => (arg && !/^(~|\.\.?|\/)\/?$/.test(arg) ? COMMANDS.cat(arg) : 'there is only ~/work here. try ls'),
@@ -773,7 +773,7 @@
     knock: () => viaHub((hub) => hub.knock({ onSlow: slow })),
     send: (arg) => {
       const message = arg || shMessage;
-      if (!message) return 'type a sentence and press Enter, or: send <your message>. it comes straight to me.';
+      if (!message) return 'type a sentence and press Send, or: send <your message>. it comes straight to me.';
       return viaHub((hub) => hub.send(message, { onSlow: slow, onTicket: (t) => { shTicket = t; shMessage = ''; } }));
     },
     check: (arg) => {
@@ -786,7 +786,7 @@
     clear: () => { shOut.textContent = ''; return null; },
     sudo: () => 'nice try. this terminal answers to nobody.',
     exit: () => 'there is no exit. there is stop.',
-    hello: () => 'hello. type a sentence and press Enter: it comes straight to me.',
+    hello: () => 'hello. type a sentence and press Send: it comes straight to me.',
     echo: (arg) => arg || '',
     history: () => shHistory.join('\n') || 'nothing yet.',
   };
@@ -799,7 +799,9 @@
       shIn.value = shHistory[shAt] || '';
       return;
     }
-    if (e.key !== 'Enter') return;
+  });
+  $('#shell-form').addEventListener('submit', (e) => {
+    e.preventDefault();
     const raw = shIn.value.trim();
     shIn.value = '';
     if (!raw) return;

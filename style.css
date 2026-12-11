@@ -229,24 +229,28 @@ a, button, select, label { touch-action: manipulation; }
 }
 
 /* ---------- the shell: say something back ---------- */
-.shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); width: min(100%, 64ch); margin-top: var(--space-lg); padding-top: var(--space-md); border-top: var(--rule-hair) dashed var(--color-rule-2); }
+.shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); width: min(100%, 64ch); margin-top: var(--space-lg); padding: var(--space-lg); border: var(--rule-hair) solid var(--color-accent); background: var(--color-paper); }
 html:not(.js) .shell, html.plain .shell { display: none; }
+.shell__title { margin: 0; font-size: var(--text-title); color: var(--color-accent); text-shadow: 0 0 0.45em var(--phosphor); }
 .shell__out { margin: 0; font: inherit; font-size: var(--text-sm); line-height: 1.6; color: var(--color-ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
 .shell__out:empty { display: none; }
 .shell__out .echo { color: var(--color-muted); }
-.shell__in { display: flex; align-items: baseline; gap: var(--space-xs); color: var(--color-accent); }
-.shell__in input { flex: 1; min-width: 0; padding: var(--space-xs) 0; border: 0; border-bottom: var(--rule-hair) solid var(--color-rule-2); border-radius: 0; background: transparent; color: var(--color-accent); font: inherit; font-size: max(16px, var(--text-md)); caret-color: var(--color-accent); }
+.shell__form { display: flex; flex-wrap: wrap; gap: var(--space-xs); margin-top: var(--space-xs); }
+.shell__in { flex: 1 1 18ch; display: flex; align-items: center; gap: var(--space-xs); min-height: 48px; padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-rule-2); background: var(--color-paper-2); color: var(--color-accent); cursor: text; }
+.shell__in:focus-within { border-color: var(--color-accent); }
+.shell__in input { flex: 1; min-width: 0; padding: var(--space-xs) 0; border: 0; border-radius: 0; background: transparent; color: var(--color-ink); font: inherit; font-size: max(16px, var(--text-md)); caret-color: var(--color-accent); }
 .shell__in input::placeholder { color: var(--color-muted); }
-.shell__hint { margin: 0; color: var(--color-muted); font-size: var(--text-sm); }
-.shell__help { color: var(--color-ink-2); }
+.shell__in input:focus-visible { outline: none; }
+.shell__in:has(input:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.shell__hint { margin: 0; color: var(--color-ink-2); font-size: var(--text-sm); }
+.shell__help { color: var(--color-accent); }
 /* wide screens: the address keeps the full width; under it, the links on the left and the shell as its own pane on the right */
 @media (min-width: 60rem) {
   .term { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(5, auto) 1fr; column-gap: var(--gap-columns); align-items: start; }
   .term > * { grid-column: 1 / -1; }
   .term > #copy, .term > .gh-row { grid-column: 1 / span 5; }
-  .term > .shell { grid-column: 7 / -1; grid-row: 3 / span 4; width: auto; margin-top: 0; padding: var(--space-md) var(--space-lg) var(--space-lg); border: var(--rule-hair) solid var(--color-rule-2); background: var(--color-paper); min-height: 12rem; align-content: end; }
+  .term > .shell { grid-column: 7 / -1; grid-row: 3 / span 4; width: auto; margin-top: 0; align-content: start; }
 }
-.shell__in input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-bottom-color: var(--color-accent); }
 
 /* ---------- power on: a beam across the middle, then the picture opens from it (CSS only, once per load) ---------- */
 .boot { display: none; position: fixed; inset: 0; z-index: var(--z-tooltip); pointer-events: none; animation: boot-off 0s linear 760ms forwards; }
