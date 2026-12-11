@@ -725,7 +725,7 @@
   const dirKeys = [...document.querySelectorAll('.dir')].map((b) => b.closest('li').id.replace('dir-', ''));
   const readmeOf = (k) => { const r = document.querySelector(`#readme-${k}`); const log = [...r.querySelectorAll('.readme__log li')].map((li) => { const who = li.querySelector('.readme__who').textContent; return `- ${who}: ${li.textContent.replace(who, '').trim()}`; }); return [r.querySelector('.readme__text').textContent.trim(), ...log].join('\n'); };
   const COMMANDS = {
-    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message in the dead drop (type it first)\ncheck      see if I replied, with your ticket\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
+    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or just type it and press Enter)\ncheck      see if I replied, with your ticket\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
     whoami: () => 'Prakhar Pratap. software engineer: ERP, voice, integrations, automation, applied AI.',
     ls: () => dirKeys.map((k) => `${k}/`).join('  '),
     cat: (arg) => {
@@ -751,7 +751,7 @@
     knock: () => viaHub((hub) => hub.knock({ onSlow: slow })),
     send: (arg) => {
       const message = arg || shMessage;
-      if (!message) return 'type your message first, then send. or: send <your message>';
+      if (!message) return 'type your message and press Enter. it comes straight to me.';
       return viaHub((hub) => hub.send(message, { onSlow: slow, onTicket: (t) => { shTicket = t; shMessage = ''; } }));
     },
     check: (arg) => {
@@ -764,7 +764,7 @@
     clear: () => { shOut.textContent = ''; return null; },
     sudo: () => 'nice try. this terminal answers to nobody.',
     exit: () => 'there is no exit. there is stop.',
-    hello: () => 'hello. write to me: type a message, then send.',
+    hello: () => 'hello. type a message and press Enter: it comes straight to me.',
     echo: (arg) => arg || '',
     history: () => shHistory.join('\n') || 'nothing yet.',
   };
@@ -787,14 +787,16 @@
     const cmd = COMMANDS[name.toLowerCase()];
     let reply;
     const takesArgs = /^(cat|open|cd|phosphor|echo|sudo|kill|send|check)$/i.test(name);
-    if (cmd && (takesArgs || rest.length < 2)) reply = cmd(rest.join(' '));
-    else if (rest.length >= 2) {
-      // not a command: a message. keep it for mail
+    let pending = name.toLowerCase();
+    if (cmd && (takesArgs || rest.length === 0)) reply = cmd(rest.join(' '));
+    else if (rest.length >= 1) {
+      // not a command: a message. it goes straight to my dead drop (mail stays as the other way)
       shMessage = raw;
-      reply = 'that sounds like a message, not a command. type send and it lands in my dead drop, word for word. or mail, to use your mail app.';
-    } else reply = `${name}: command not found. type help.`;
+      pending = 'send';
+      reply = COMMANDS.send(raw);
+    } else reply = `${name}: not a command. type a few words to send me a message, or help.`;
     if (reply && typeof reply.then === 'function') {
-      shPrint({ send: 'sealing your message...', check: 'checking the drop...' }[name.toLowerCase()] || 'knocking on my server...', 'echo');
+      shPrint({ send: 'sending your message to me...', check: 'checking the drop...' }[pending] || 'knocking on my server...', 'echo');
       reply.then(shPrint, () => shPrint('could not reach the server. nothing else on this page needs it.'));
     } else if (reply != null) shPrint(reply);
     say(`you typed "${raw.slice(0, 32)}${raw.length > 32 ? '...' : ''}"`);
