@@ -1,16 +1,19 @@
 // The terminal that watches you. Everything here stays in this tab: no storage, no requests.
 // The exceptions are the shell's wake, knock, send and check commands: they load hub.js, which
 // talks to my server, and only when you type one.
+// The pure parts (formatting, the closing verdict, reading the shell, ?focus=) live in js/ and
+// are tested with `node --test`.
+import { clock, secs, dur } from './js/format.js?v=20261212023431';
+import { countFacts, verdict } from './js/verdict.js?v=20261212023431';
+import { classify, probeReply, wordReply } from './js/shell.js?v=20261212023431';
+import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212023431';
+
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (s) => document.querySelector(s);
   const start = Date.now();
   const root = document.documentElement;
   const plainNow = () => root.classList.contains('plain');
-  const pad = (n) => String(n).padStart(2, '0');
-  const clock = (d = new Date()) => `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
-  const secs = (ms) => Math.round(ms / 1000);
-  const dur = (s) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min ${s % 60} s` : `${Math.floor(s / 3600)} h ${Math.floor(s / 60) % 60} min`);
 
   /* ---------- what it counts ---------- */
   const seen = { scroll: 0, travel: 0, clicks: 0, keys: 0, left: 0, stare: 0 };
@@ -184,7 +187,7 @@
   say('printing you with what I know');
   // what it knows, as notes: items split by '/', the words inside one by '_' (a space would punch a hole in the letters)
   const notes = [tz, `${innerWidth}x${innerHeight}`, ref || 'no referrer', coarse ? 'finger' : 'mouse', arrivedAt, navigator.language];
-  const inkOf = () => `${notes.map((n) => n.trim().replace(/\s+/g, '_')).join('/')}/`;
+  const inkOf = () => glyphInk(notes);
   inkText = inkOf();
   const feedGlyphs = (words) => { notes.unshift(words); while (inkOf().length > 480) notes.pop(); glyphText = notes.join(' '); inkText = inkOf(); if (trail) { base && wake(); } };
   setTimeout(() => { if (seen.travel === 0 && seen.scroll === 0) say('you have not moved yet', { heard: true }); }, 9000);
@@ -579,32 +582,15 @@
     step();
   }
   // every fact this tab actually holds about you right now: counted, not claimed
-  function facts() {
-    const kept = [tz, innerWidth, devicePixelRatio, coarse, navigator.language, arrivedAt, // always seen
-      ref, seen.scroll, seen.travel, seen.clicks, seen.keys, seen.left, seen.stare, selections, opened];
-    const rested = heat.some((v) => v > 0) || cell >= 0;
-    const lookedAt = Object.values(lingered).some((v) => v >= 1000);
-    return 7 + kept.slice(6).filter(Boolean).length + (rested ? 1 : 0) + (lookedAt ? 1 : 0); // 7: the six above plus time here
-  }
-  function closeLine() {
-    const took = secs(Date.now() - start);
-    const read = (k) => lingered[k] >= 1000;
-    const sawWork = lingered.who >= 3000 || opened > 0;
-    let verdict;
-    if (took < 3) verdict = 'you came straight here.';
-    else if (Date.now() - jumpedAt < 4000) verdict = 'you came straight here. it noticed.';
-    else if (read('receipt') && read('keeps')) verdict = 'you read all of it.';
-    else if (!read('receipt') && !read('keeps')) verdict = 'you skipped to the end.';
-    else verdict = read('receipt') ? 'you never looked at what it keeps.' : 'you never looked at your receipt.';
-    const bits = [`${dur(took)}.`, verdict];
-    if (seen.left) bits.push(`you left ${seen.left === 1 ? 'once' : `${seen.left} times`} and came back.`);
-    if (stares) bits.push(`stared ${stares === 1 ? 'once' : `${stares} times`}.`);
-    const known = facts();
-    bits.push(sawWork
-      ? `you know what I build. I know ${known} things about you. say something.`
-      : `I know ${known} things about you. you have not looked at what I build yet. it is just above. or say something.`);
-    return bits.join(' ');
-  }
+  const facts = () => countFacts({
+    referrer: ref, seen, selections, opened,
+    rested: heat.some((v) => v > 0) || cell >= 0,
+    lookedAt: Object.values(lingered).some((v) => v >= 1000),
+  });
+  const closeLine = () => verdict({
+    took: secs(Date.now() - start), sinceJump: Date.now() - jumpedAt,
+    lingered, opened, left: seen.left, stares, known: facts(),
+  });
   // as the line's place scrolls in from below, it is laid out; once the ask is half in view, it types
   const term = $('.term');
   const nearClose = new IntersectionObserver(([e]) => {
@@ -724,13 +710,25 @@
       }
     });
   });
+  /* ---------- ?focus=voice: a link I sent opens on the work that matters to its reader ---------- */
+  const focus = focusFolder(location.search, [...document.querySelectorAll('.dir')].map((b) => b.closest('li').id.replace('dir-', '')));
+  if (focus) {
+    // set directly, not clicked: opening it for you is not you reading it
+    document.querySelectorAll('.dir').forEach((btn) => {
+      const open = btn.closest('li').id === `dir-${focus.dir}`;
+      btn.setAttribute('aria-expanded', String(open));
+      document.getElementById(btn.getAttribute('aria-controls')).classList.toggle('is-open', open);
+    });
+    say(`your link says ${focus.tag}. I opened ${focus.dir}/ for you.`);
+  }
+
   /* ---------- the shell: commands, or a message to send ---------- */
   const shOut = $('#shell-out'), shIn = $('#shell-in');
   const MAIL = 'prakhar224pratap@gmail.com';
   const shHistory = [];
   let shAt = 0, shMessage = '', shTicket = '';
   const hashTicket = () => (location.hash.match(/^#drop=([a-z2-7]{26})$/i) || [])[1] || '';
-  const viaHub = (fn) => import('./hub.js?v=20261212b').then(fn); // the version stops browsers using a stale copy
+  const viaHub = (fn) => import('./hub.js?v=20261212023431').then(fn); // the version stops browsers using a stale copy
   const slow = () => shPrint('my server is slow to answer. it may be waking up...', 'echo');
   const shPrint = (text, cls) => {
     for (const line of String(text).split('\n')) {
@@ -743,8 +741,6 @@
   };
   const dirKeys = [...document.querySelectorAll('.dir')].map((b) => b.closest('li').id.replace('dir-', ''));
   const readmeOf = (k) => { const r = document.querySelector(`#readme-${k}`); const log = [...r.querySelectorAll('.readme__log li')].map((li) => { const who = li.querySelector('.readme__who').textContent; return `- ${who}: ${li.textContent.replace(who, '').trim()}`; }); return [r.querySelector('.readme__text').textContent.trim(), ...log].join('\n'); };
-  // the first words people try in a terminal; with these, a line is a probe, not a message
-  const UNIX = /^(pwd|ls|ll|la|cd|cat|rm|mv|cp|mkdir|rmdir|chmod|chown|sudo|su|uname|whoami|ps|htop|killall|df|du|uptime|ping|curl|wget|ssh|scp|git|npm|npx|node|python|python3|pip|vi|vim|nano|emacs|grep|whereis|ifconfig|ip|netstat|apt|apt-get|brew|yum|dnf|docker|kubectl|systemctl|shutdown|reboot|cd\.\.)$/i;
   const COMMANDS = {
     help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or just type a sentence)\ncheck      see if I replied, with your ticket\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
     whoami: () => 'Prakhar Pratap. software engineer: ERP, voice, integrations, automation, applied AI.',
@@ -791,6 +787,7 @@
     history: () => shHistory.join('\n') || 'nothing yet.',
   };
   Object.assign(COMMANDS, { hi: COMMANDS.hello, hey: COMMANDS.hello, open: COMMANDS.cat, quit: COMMANDS.exit, kill: COMMANDS.stop, email: COMMANDS.mail, contact: COMMANDS.mail });
+  const commandNames = new Set(Object.keys(COMMANDS));
   shIn.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       if (!shHistory.length) return;
@@ -807,19 +804,13 @@
     if (!raw) return;
     shHistory.push(raw); shAt = shHistory.length;
     shPrint(`$ ${raw}`, 'echo');
-    const [name, ...rest] = raw.split(/\s+/);
-    const cmd = COMMANDS[name.toLowerCase()];
-    let reply;
-    const takesArgs = /^(cat|open|cd|ls|phosphor|echo|sudo|kill|send|check)$/i.test(name);
-    let pending = name.toLowerCase();
-    if (cmd && (takesArgs || rest.length === 0)) reply = cmd(rest.join(' '));
-    else if (UNIX.test(name)) {
-      // what a developer types into any terminal: answered, never sent to me by accident
-      reply = `${name}: not a real shell. to send that to me, type a sentence, or: send ${raw}`;
-    } else if (rest.length === 0) {
-      reply = `one word is not much of a message. type a sentence, or: send ${raw}`;
-    } else {
-      // not a command: a message. it goes straight to my dead drop (mail stays as the other way)
+    const said = classify(raw, commandNames);
+    let reply, pending = said.name;
+    if (said.kind === 'command') reply = COMMANDS[said.name](said.arg);
+    else if (said.kind === 'probe') reply = probeReply(said); // what a developer types into any terminal: answered, never sent
+    else if (said.kind === 'word') reply = wordReply(said);
+    else {
+      // a sentence: it goes straight to my dead drop (mail stays as the other way)
       shMessage = raw;
       pending = 'send';
       reply = COMMANDS.send(raw);
