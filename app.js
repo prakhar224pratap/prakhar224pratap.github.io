@@ -1,4 +1,5 @@
 // The terminal that watches you. Everything here stays in this tab: no storage, no requests.
+// The one exception is the shell's wake command, which loads hub.js and asks my server one question.
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = (s) => document.querySelector(s);
@@ -715,12 +716,12 @@
       if (cls) ln.className = cls;
       shOut.append(ln);
     }
-    while (shOut.children.length > 14) shOut.firstElementChild.remove();
+    while (shOut.children.length > 18) shOut.firstElementChild.remove();
   };
   const dirKeys = [...document.querySelectorAll('.dir')].map((b) => b.closest('li').id.replace('dir-', ''));
   const readmeOf = (k) => { const r = document.querySelector(`#readme-${k}`); const log = [...r.querySelectorAll('.readme__log li')].map((li) => { const who = li.querySelector('.readme__who').textContent; return `- ${who}: ${li.textContent.replace(who, '').trim()}`; }); return [r.querySelector('.readme__text').textContent.trim(), ...log].join('\n'); };
   const COMMANDS = {
-    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nmail       write to me (type a message first to send it)\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nstop       stop watching\nclear      clear this',
+    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nmail       write to me (type a message first to send it)\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       knock on my server, the one command that leaves your tab\nstop       stop watching\nclear      clear this',
     whoami: () => 'Prakhar Pratap. software engineer: ERP, voice, integrations, automation, applied AI.',
     ls: () => dirKeys.map((k) => `${k}/`).join('  '),
     cat: (arg) => {
@@ -742,6 +743,7 @@
       phos.value = v; phos.dispatchEvent(new Event('change'));
       return PHOSPHOR[v];
     },
+    wake: () => import('./hub.js').then((hub) => hub.wake({ onSlow: () => shPrint('it is asleep. waking it up...', 'echo') })),
     receipt: () => { $('#receipt').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); return 'scrolling up to your receipt.'; },
     stop: () => { setTimeout(() => { if (!plainNow()) toggle.click(); }, 400); return 'fine.'; },
     clear: () => { shOut.textContent = ''; return null; },
@@ -776,7 +778,10 @@
       shMessage = raw;
       reply = 'that sounds like a message, not a command. type mail and it goes to me, word for word.';
     } else reply = `${name}: command not found. type help.`;
-    if (reply != null) shPrint(reply);
+    if (reply && typeof reply.then === 'function') {
+      shPrint('knocking on my server...', 'echo');
+      reply.then(shPrint, () => shPrint('could not reach the server. nothing else on this page needs it.'));
+    } else if (reply != null) shPrint(reply);
     say(`you typed "${raw.slice(0, 32)}${raw.length > 32 ? '...' : ''}"`);
   });
   // "/" anywhere jumps to the prompt, as in a real terminal
