@@ -3,11 +3,11 @@
 // talks to my server, and only when you type one.
 // The pure parts (formatting, the closing verdict, reading the shell, ?focus=) live in js/ and
 // are tested with `node --test`.
-import { clock, secs, dur } from './js/format.js?v=20261212030319';
-import { countFacts, verdict } from './js/verdict.js?v=20261212030319';
-import { classify, probeReply, wordReply } from './js/shell.js?v=20261212030319';
-import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212030319';
-import { auditReport } from './js/audit.js?v=20261212030319';
+import { clock, secs, dur } from './js/format.js?v=20261212150434';
+import { countFacts, verdict } from './js/verdict.js?v=20261212150434';
+import { classify, probeReply, wordReply } from './js/shell.js?v=20261212150434';
+import { focusFolder, ink as glyphInk } from './js/focus.js?v=20261212150434';
+import { auditReport } from './js/audit.js?v=20261212150434';
 
 (() => {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -731,7 +731,7 @@ import { auditReport } from './js/audit.js?v=20261212030319';
   let shAt = 0, shMessage = '', shTicket = '';
   const hashTicket = () => (location.hash.match(/^#drop=([a-z2-7]{26})$/i) || [])[1] || '';
   let hubLoaded = false;
-  const viaHub = (fn) => { hubLoaded = true; return import('./hub.js?v=20261212030319').then(fn); }; // the version stops browsers using a stale copy
+  const viaHub = (fn) => { hubLoaded = true; return import('./hub.js?v=20261212150434').then(fn); }; // the version stops browsers using a stale copy
   const slow = () => shPrint('my server is slow to answer. it may be waking up...', 'echo');
   const storeKeys = (k) => { try { return window[k].length; } catch { return null; } };
   const audit = () => auditReport({
@@ -756,7 +756,7 @@ import { auditReport } from './js/audit.js?v=20261212030319';
   const dirKeys = [...document.querySelectorAll('.dir')].map((b) => b.closest('li').id.replace('dir-', ''));
   const readmeOf = (k) => { const r = document.querySelector(`#readme-${k}`); const log = [...r.querySelectorAll('.readme__log li')].map((li) => { const who = li.querySelector('.readme__who').textContent; return `- ${who}: ${li.textContent.replace(who, '').trim()}`; }); return [r.querySelector('.readme__text').textContent.trim(), ...log].join('\n'); };
   const COMMANDS = {
-    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or just type a sentence)\ncheck      see if I replied\nwatch      follow your message until I answer (watch off to stop)\nmail       write to me from your mail app instead\ngithub     my code\nlinkedin   my work history\nyou        what this page knows about you\naudit      check what this page sent and stored\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
+    help: () => 'whoami     who is on the other end\nls         what I work on\ncat <dir>  read one, e.g. cat voice\nsend       leave me a message (or just type a sentence)\ncheck      see if I replied\nwatch      follow your message until I answer (watch off to stop)\nmail       write to me from your mail app instead\ngithub     my code\nplay       race my arcade game, Sunset Apex\nlinkedin   my work history\nyou        what this page knows about you\naudit      check what this page sent and stored\nphosphor   green, amber, white or pink\nreceipt    your receipt\nwake       wake my server and see what it keeps\nknock      see what your browser told it\nstop       stop watching\nclear      clear this',
     whoami: () => 'Prakhar Pratap. software engineer: ERP, voice, integrations, automation, applied AI.',
     ls: () => dirKeys.map((k) => `${k}/`).join('  '),
     cd: (arg) => (arg && !/^(~|\.\.?|\/)\/?$/.test(arg) ? COMMANDS.cat(arg) : 'there is only ~/work here. try ls'),
@@ -771,6 +771,7 @@ import { auditReport } from './js/audit.js?v=20261212030319';
       return shMessage ? `opening your mail app with your message in it.\n(if nothing opens: ${MAIL})` : `opening your mail app. (if nothing opens: ${MAIL})`;
     },
     github: () => { window.open('https://github.com/prakhar224pratap', '_blank', 'noopener'); return 'github.com/prakhar224pratap'; },
+    play: () => { window.open('/sunset-apex/', '_blank', 'noopener'); return 'opening Sunset Apex in a new tab. three laps, one ghost. beat it.'; },
     linkedin: () => { window.open('https://www.linkedin.com/in/prakhar224pratap', '_blank', 'noopener'); return 'linkedin.com/in/prakhar224pratap'; },
     you: () => `${tz}, ${innerWidth} x ${innerHeight}, ${coarse ? 'a finger' : 'a mouse'}, ${dur(secs(Date.now() - start))} here, ${Math.round(seen.scroll).toLocaleString()} px scrolled, ${seen.keys} ${seen.keys === 1 ? 'key' : 'keys'} pressed.\nyou know what I build. this is what I know about you.`,
     phosphor: (arg) => {
@@ -813,7 +814,7 @@ import { auditReport } from './js/audit.js?v=20261212030319';
     echo: (arg) => arg || '',
     history: () => shHistory.join('\n') || 'nothing yet.',
   };
-  Object.assign(COMMANDS, { hi: COMMANDS.hello, hey: COMMANDS.hello, open: COMMANDS.cat, quit: COMMANDS.exit, kill: COMMANDS.stop, email: COMMANDS.mail, contact: COMMANDS.mail });
+  Object.assign(COMMANDS, { hi: COMMANDS.hello, hey: COMMANDS.hello, open: COMMANDS.cat, game: COMMANDS.play, race: COMMANDS.play, quit: COMMANDS.exit, kill: COMMANDS.stop, email: COMMANDS.mail, contact: COMMANDS.mail });
   const commandNames = new Set(Object.keys(COMMANDS));
 
   /* ---------- the conversation: your message, one status line that updates, my reply ---------- */

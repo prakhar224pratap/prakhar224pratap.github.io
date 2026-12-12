@@ -21,12 +21,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Prakhar Pratap","url":"https://prakhar224pratap.github.io/","jobTitle":"Software engineer","email":"mailto:prakhar224pratap@gmail.com","sameAs":["https://github.com/prakhar224pratap","https://www.linkedin.com/in/prakhar224pratap"],"knowsAbout":["Odoo","ERP development","Odoo manufacturing","VoIP integration","Answering machine detection","Third-party integration","Google Drive integration","Small language models","Natural language data visualisation","Python"]}</script>
 <link rel="preload" href="fonts/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=20261212030319">
-<link rel="modulepreload" href="js/format.js?v=20261212030319">
-<link rel="modulepreload" href="js/verdict.js?v=20261212030319">
-<link rel="modulepreload" href="js/shell.js?v=20261212030319">
-<link rel="modulepreload" href="js/focus.js?v=20261212030319">
-<link rel="modulepreload" href="js/audit.js?v=20261212030319">
+<link rel="stylesheet" href="style.css?v=20261212150434">
+<link rel="modulepreload" href="js/format.js?v=20261212150434">
+<link rel="modulepreload" href="js/verdict.js?v=20261212150434">
+<link rel="modulepreload" href="js/shell.js?v=20261212150434">
+<link rel="modulepreload" href="js/focus.js?v=20261212150434">
+<link rel="modulepreload" href="js/audit.js?v=20261212150434">
 <script>(() => { const r = document.documentElement, q = new URLSearchParams(location.search); r.classList.add('js'); if (q.has('plain')) r.classList.add('plain'); const p = q.get('phosphor'); if (['green', 'amber', 'white'].includes(p)) r.dataset.phosphor = p; })();</script>
 </head>
 <body>
@@ -131,6 +131,18 @@
                 <li><span class="readme__who">answering-machine model</span> Trained a small language model on public data to tell a recorded greeting from a live person. It is the last stage of the detector in voice/.</li>
               </ul>
               <a class="link" href="mailto:prakhar224pratap@gmail.com?subject=About%20your%20AI%20and%20language%20model%20work">mail me about this</a>
+            </div>
+          </li>
+          <li id="dir-play">
+            <button class="dir" type="button" aria-expanded="false" aria-controls="readme-play"><span class="ls__name">play/</span><span class="ls__what">things I build for fun, playable in your browser</span></button>
+            <div class="readme" id="readme-play">
+              <p class="cmd"><span class="prompt">$</span> cat play/README</p>
+              <p class="readme__text">Side projects I build for the fun of it. They run in the browser, and keep what little they store on the same small Go server as this page.</p>
+              <ul class="readme__log">
+                <li><span class="readme__who">Sunset Apex</span> A pseudo-3D arcade racer on a 480 by 270 canvas, drawn entirely in code with no image files. You race three laps against the ghost of the fastest lap on the board; my server checks each replay against the track and the car before it keeps it.</li>
+              </ul>
+              <a class="link" href="/sunset-apex/">play Sunset Apex</a>
+              <a class="link" href="https://github.com/prakhar224pratap/sunset-apex">read its code</a>
             </div>
           </li>
           <!-- ask-the-data/ (natural-language charts) returns when it has a named project to show -->
@@ -243,6 +255,6 @@
 
 <div class="interrupt" id="interrupt" aria-hidden="true"><p class="interrupt__line" id="interrupt-line"></p></div>
 
-<script type="module" src="app.js?v=20261212030319"></script>
+<script type="module" src="app.js?v=20261212150434"></script>
 </body>
 </html>
